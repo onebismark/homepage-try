@@ -24,7 +24,7 @@ Settings → Environment Variables (Production):
 | `SUPABASE_SERVICE_ROLE_KEY` | Same secret key as lordbismark.me (server only) |
 | `CF_ACCESS_TEAM_DOMAIN` | e.g. `yourteam.cloudflareaccess.com` |
 | `CF_ACCESS_AUD` | The Access application's AUD tag (step 3) |
-| `ALLOWED_EMAIL` | `agyapongb01@gmail.com` (optional, extra lock) |
+| `ALLOWED_EMAIL` | `agyapongb01@gmail.com`, or several separated by commas (optional, extra lock) |
 
 Settings → Domains: add `home.lordbismark.me` and remove `999.msbundle.store`.
 
