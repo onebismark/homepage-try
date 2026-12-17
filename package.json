@@ -1,0 +1,7 @@
+{
+  "name": "home-lordbismark",
+  "private": true,
+  "type": "module",
+  "description": "Private developer homepage for home.lordbismark.me",
+  "engines": { "node": ">=20" }
+}
