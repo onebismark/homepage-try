@@ -330,83 +330,64 @@
     }
   })();
 
-  // ========== AURORA BACKGROUND (Optimized for performance) ==========
+  // ========== AURORA BACKGROUND (light on the device) ==========
+  // Drawn on a small canvas (a quarter of the screen size) that the browser stretches to
+  // full screen. The blobs are soft anyway, so it looks the same but costs a fraction.
+  // Runs at about 24 frames a second, pauses when the tab is hidden, and stays still for
+  // "reduce motion".
   (function() {
     const canvas = $('#aurora');
     if (!canvas) return;
-    const ctx = canvas.getContext('2d');
-    let W, H, blobs, raf, frameCount = 0;
-    let reducedQuality = false;
-
-    if (navigator.deviceMemory && navigator.deviceMemory < 4) reducedQuality = true;
-    if (navigator.hardwareConcurrency && navigator.hardwareConcurrency < 4) reducedQuality = true;
-
-    const COLORS = reducedQuality ? [[108, 99, 255], [60, 120, 255]] : [[108, 99, 255], [60, 120, 255], [140, 80, 255], [30, 180, 200]];
-    const BLOB_COUNT = reducedQuality ? 2 : 4;
-    const SPEED_FACTOR = reducedQuality ? 0.08 : 0.18;
+    const ctx = canvas.getContext('2d', { alpha: true });
+    if (!ctx) return;
+    const SCALE = 0.25;
+    const FRAME_MS = 1000 / 24;
+    const still = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const lowEnd = (navigator.deviceMemory && navigator.deviceMemory < 4) || (navigator.hardwareConcurrency && navigator.hardwareConcurrency < 4);
+    const COLORS = lowEnd ? [[108, 99, 255], [60, 120, 255]] : [[108, 99, 255], [60, 120, 255], [140, 80, 255], [30, 180, 200]];
+    let W, H, blobs, raf = null, last = 0;
 
     function resize() {
-      W = canvas.width = window.innerWidth;
-      H = canvas.height = window.innerHeight;
-      init();
-    }
-
-    function makeBlob(i) {
-      return {
-        x: Math.random() * W,
-        y: Math.random() * H,
+      W = canvas.width = Math.max(1, Math.round(window.innerWidth * SCALE));
+      H = canvas.height = Math.max(1, Math.round(window.innerHeight * SCALE));
+      blobs = COLORS.map(color => ({
+        x: Math.random() * W, y: Math.random() * H,
         r: Math.min(W, H) * (0.35 + Math.random() * 0.3),
-        vx: (Math.random() - 0.5) * SPEED_FACTOR,
-        vy: (Math.random() - 0.5) * SPEED_FACTOR * 0.8,
-        color: COLORS[i % COLORS.length]
-      };
+        vx: (Math.random() - 0.5) * 0.18 * SCALE * 2.5,
+        vy: (Math.random() - 0.5) * 0.14 * SCALE * 2.5,
+        color,
+      }));
+      draw(performance.now(), true);
     }
 
-    function init() {
-      blobs = [];
-      for (let i = 0; i < BLOB_COUNT; i++) {
-        blobs.push(makeBlob(i));
-      }
-    }
-
-    function draw(ts) {
-      if (!ctx) return;
+    function draw(ts, force) {
+      if (!force && ts - last < FRAME_MS) { raf = requestAnimationFrame(draw); return; }
+      last = ts;
       ctx.clearRect(0, 0, W, H);
-
-      if (reducedQuality && frameCount++ % 2 === 0) {
-        raf = requestAnimationFrame(draw);
-        return;
-      }
-
       for (const b of blobs) {
-        b.x += b.vx + Math.sin(ts * 0.0004 + b.r) * 0.1;
-        b.y += b.vy + Math.cos(ts * 0.0003 + b.r) * 0.08;
-        if (b.x < -b.r) b.x = W + b.r;
-        if (b.x > W + b.r) b.x = -b.r;
-        if (b.y < -b.r) b.y = H + b.r;
-        if (b.y > H + b.r) b.y = -b.r;
-
+        if (!still) {
+          b.x += b.vx + Math.sin(ts * 0.0004 + b.r) * 0.03;
+          b.y += b.vy + Math.cos(ts * 0.0003 + b.r) * 0.025;
+          if (b.x < -b.r) b.x = W + b.r;
+          if (b.x > W + b.r) b.x = -b.r;
+          if (b.y < -b.r) b.y = H + b.r;
+          if (b.y > H + b.r) b.y = -b.r;
+        }
         const [r, g, bl] = b.color;
         const grad = ctx.createRadialGradient(b.x, b.y, 0, b.x, b.y, b.r);
         grad.addColorStop(0, `rgba(${r},${g},${bl},0.15)`);
         grad.addColorStop(0.5, `rgba(${r},${g},${bl},0.06)`);
         grad.addColorStop(1, `rgba(${r},${g},${bl},0)`);
         ctx.fillStyle = grad;
-        ctx.beginPath();
-        ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2);
-        ctx.fill();
+        ctx.fillRect(b.x - b.r, b.y - b.r, b.r * 2, b.r * 2);
       }
-      raf = requestAnimationFrame(draw);
+      if (!force && !still) raf = requestAnimationFrame(draw);
     }
 
-    function start() { if (!raf) raf = requestAnimationFrame(draw); }
+    function start() { if (!raf && !still) raf = requestAnimationFrame(draw); }
     function stop() { if (raf) { cancelAnimationFrame(raf); raf = null; } }
-
-    document.addEventListener('visibilitychange', () => document.hidden ? stop() : start());
-
-    const debouncedResize = debounce(resize, 150);
-    window.addEventListener('resize', debouncedResize);
-
+    document.addEventListener('visibilitychange', () => (document.hidden ? stop() : start()));
+    window.addEventListener('resize', debounce(resize, 200));
     resize();
     start();
   })();

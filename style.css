@@ -661,8 +661,7 @@ button {
   margin-bottom: 40px;
   width: 100%;
   max-width: 1400px;
-  background: rgba(20, 24, 36, 0.6);
-  backdrop-filter: blur(4px);
+  background: rgba(20, 24, 36, 0.88);
   border-radius: var(--radius-lg);
   border: 1px solid var(--border);
   overflow: hidden;
@@ -771,19 +770,21 @@ button {
 .modal-backdrop {
   position: fixed;
   inset: 0;
-  background: rgba(5, 8, 18, 0.78);
-  backdrop-filter: blur(6px);
+  background: rgba(5, 8, 18, 0.86);
+  visibility: hidden;
   display: flex;
   align-items: center;
   justify-content: center;
   z-index: 1000;
   opacity: 0;
   pointer-events: none;
-  transition: opacity 180ms ease;
+  transition: opacity 180ms ease, visibility 0s linear 180ms;
   padding: 24px;
 }
 
 .modal-backdrop.open {
+  visibility: visible;
+  transition: opacity 180ms ease, visibility 0s;
   opacity: 1;
   pointer-events: all;
 }
@@ -1082,8 +1083,7 @@ body.focus-mode .focus-indicator {
   width: 100%;
   max-width: 500px;
   margin: 10px 0;
-  background: rgba(20, 24, 36, 0.6);
-  backdrop-filter: blur(4px);
+  background: rgba(20, 24, 36, 0.88);
   border-radius: var(--radius-md);
   border: 1px solid var(--border);
   padding: 8px 16px;
