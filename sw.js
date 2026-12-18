@@ -2,7 +2,7 @@
 // • The page and its files are kept on this device, so the app still opens without internet.
 // • Your notes and to-dos are not stored here: the page keeps those itself and syncs them.
 // • Nothing private is cached for someone who is signed out, and logging out clears the cache.
-const VERSION = 'v1';
+const VERSION = 'v2';
 const SHELL = `hp-shell-${VERSION}`;
 const PAGES = 'hp-pages';
 const FILES = [
