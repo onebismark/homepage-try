@@ -21,8 +21,8 @@ const TYPES = {
   },
   links: {
     table: 'hp_links', order: 'group_name.asc,sort.asc,created_at.asc',
-    defaults: { title: '', url: '', group_name: 'Quick links', sort: 0, clicks: 0, color: '#6C63FF' },
-    fields: { title: ['str', 80], url: ['url'], group_name: ['str', 40], sort: ['int', -1e9, 1e9], clicks: ['int', 0, 1e9], color: ['color'] },
+    defaults: { title: '', url: '', group_name: 'Quick links', sort: 0, clicks: 0, color: '#6C63FF', icon: 'auto' },
+    fields: { title: ['str', 80], url: ['url'], group_name: ['str', 40], sort: ['int', -1e9, 1e9], clicks: ['int', 0, 1e9], color: ['color'], icon: ['icon'] },
   },
 };
 const SETTING_KEY = /^[a-z][a-z0-9_]{1,39}$/;
@@ -53,6 +53,9 @@ function clean(type, input, creating) {
       }
       case 'color':
         if (typeof v !== 'string' || !/^#[0-9a-f]{6}$/i.test(v)) throw new Error('color must look like #6C63FF');
+        out[name] = v; break;
+      case 'icon':
+        if (typeof v !== 'string' || !/^[a-z0-9-]{1,30}$/.test(v)) throw new Error('icon must be a simple name');
         out[name] = v; break;
       case 'tags':
         if (!Array.isArray(v)) throw new Error('tags must be a list');
