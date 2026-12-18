@@ -61,87 +61,41 @@
   updateTimeOfDay();
   setInterval(updateTimeOfDay, 60000);
 
-  // ========== DYNAMIC COPYRIGHT YEAR ==========
+  // ========== STATUS BAR (only what this device can really report) ==========
+  // Network: online or offline works in every browser. The kind of connection (Wi-Fi or
+  // mobile data) is shown only when the browser shares it (mostly Chrome on Android).
+  // Battery: only browsers that share it (Chrome, Edge, Opera, Samsung Internet); hidden
+  // elsewhere and on computers without a battery.
   (function() {
-    const yearSpan = $('#copyright-year');
-    if (yearSpan) {
-      yearSpan.textContent = new Date().getFullYear();
-    }
-  })();
-
-  // ========== SYSTEM MONITOR (No permissions needed) ==========
-  (function() {
-    const ramEl = $('#ram-usage');
+    const netEl = $('#net-status');
+    const batteryStat = $('#stat-battery');
     const batteryEl = $('#battery-status');
-    const connectionEl = $('#connection-status');
+    const KINDS = { wifi: 'Wi-Fi', cellular: 'Mobile data', ethernet: 'Cable', bluetooth: 'Bluetooth', wimax: 'WiMAX' };
 
-    function updateRAM() {
-      if (performance.memory) {
-        const usedMB = Math.round(performance.memory.usedJSHeapSize / 1048576);
-        const limitMB = Math.round(performance.memory.jsHeapSizeLimit / 1048576);
-        ramEl.textContent = `${usedMB}MB / ${limitMB}MB`;
-      } else {
-        ramEl.textContent = 'N/A';
-      }
+    function updateNet() {
+      if (!netEl) return;
+      if (!navigator.onLine) { netEl.textContent = 'Offline'; netEl.dataset.state = 'off'; return; }
+      const kind = navigator.connection && KINDS[navigator.connection.type];
+      netEl.textContent = kind ? `Online · ${kind}` : 'Online';
+      netEl.dataset.state = 'on';
     }
+    window.addEventListener('online', updateNet);
+    window.addEventListener('offline', updateNet);
+    if (navigator.connection && navigator.connection.addEventListener) navigator.connection.addEventListener('change', updateNet);
+    updateNet();
 
-    function updateBattery() {
-      if ('getBattery' in navigator) {
-        navigator.getBattery().then(battery => {
-          const level = Math.round(battery.level * 100);
-          const charging = battery.charging ? '⚡' : '🔋';
-          batteryEl.textContent = `${charging} ${level}%`;
-
-          battery.addEventListener('levelchange', () => {
-            const newLevel = Math.round(battery.level * 100);
-            batteryEl.textContent = `${battery.charging ? '⚡' : '🔋'} ${newLevel}%`;
-          });
-          battery.addEventListener('chargingchange', () => {
-            batteryEl.textContent = `${battery.charging ? '⚡' : '🔋'} ${Math.round(battery.level * 100)}%`;
-          });
-        }).catch(() => {
-          batteryEl.textContent = '—';
-        });
-      } else {
-        batteryEl.textContent = '—';
-      }
+    if ('getBattery' in navigator && batteryStat) {
+      navigator.getBattery().then(b => {
+        const show = () => {
+          // Computers without a battery report "full, charging, 0 s to full": hide that.
+          const noBattery = b.level === 1 && b.charging && b.chargingTime === 0;
+          batteryStat.hidden = noBattery;
+          batteryEl.textContent = `${Math.round(b.level * 100)}%${b.charging ? ' · charging' : ''}`;
+        };
+        show();
+        ['levelchange', 'chargingchange', 'chargingtimechange'].forEach(ev => b.addEventListener(ev, show));
+      }).catch(() => {});
     }
-
-    function updateConnection() {
-      if ('connection' in navigator) {
-        const conn = navigator.connection;
-        const type = conn.effectiveType || conn.type || 'unknown';
-        connectionEl.textContent = type.toUpperCase();
-
-        conn.addEventListener('change', () => {
-          connectionEl.textContent = (conn.effectiveType || conn.type || 'unknown').toUpperCase();
-        });
-      } else {
-        connectionEl.textContent = '—';
-      }
-    }
-
-    updateRAM();
-    updateBattery();
-    updateConnection();
-    setInterval(updateRAM, 30000);
-  })();
-
-  // ========== OFFLINE MODE INDICATOR ==========
-  (function() {
-    const offlineIndicator = $('#offline-indicator');
-
-    function updateOfflineStatus() {
-      if (!navigator.onLine) {
-        offlineIndicator.style.display = 'flex';
-      } else {
-        offlineIndicator.style.display = 'none';
-      }
-    }
-
-    window.addEventListener('online', updateOfflineStatus);
-    window.addEventListener('offline', updateOfflineStatus);
-    updateOfflineStatus();
   })();
 
   // ========== FOCUS MODE (Alt + Shift + F) ==========
@@ -260,7 +214,8 @@
 
         if (greetEl) {
           let greeting = h24 < 5 ? 'Good night' : h24 < 12 ? 'Good morning' : h24 < 17 ? 'Good afternoon' : h24 < 21 ? 'Good evening' : 'Good night';
-          greetEl.textContent = `${greeting}, Lord Bismark ☥`;
+          const p = (window.HP && HP.state.settings.profile) || {};
+          greetEl.textContent = `${greeting}, ${p.name || 'Lord Bismark'}${p.mark === '' ? '' : ' ' + (p.mark || '☥')}`;
         }
 
         if (dateEl) {
@@ -273,6 +228,9 @@
 
     update();
     setInterval(update, 1000);
+    const refresh = () => { lastMin = -1; update(); };
+    document.addEventListener('hp:profile', refresh);
+    if (window.HP) HP.onChange(refresh);
   })();
 
   // ========== LAZY LOAD WEATHER (No permission - uses IP) ==========
@@ -435,7 +393,7 @@
     // Count clicks on any quick link (built-in or yours) and resource link.
     document.addEventListener('click', e => {
       const a = e.target.closest('.link-card[href], .category-links a[href]');
-      if (!a || a.id === 'add-link-btn') return;
+      if (!a || a.id === 'add-link-btn' || document.body.classList.contains('editing')) return;
       const label = a.querySelector('.link-card__label')?.textContent || a.textContent.trim();
       setTimeout(() => track(a.href, label), 10);
     });
@@ -575,171 +533,6 @@
     }
   })();
 
-  // ========== QUICK LINKS (yours are saved to your account) ==========
-  (function() {
-    const grid = $('#links-grid');
-    const addBtn = $('#add-link-btn');
-    const backdrop = $('#modal-backdrop');
-    const saveBtn = $('#modal-save');
-    const cancelBtn = $('#modal-cancel');
-    const nameIn = $('#modal-name');
-    const urlIn = $('#modal-url');
-    const colorIn = $('#modal-color');
-    const titleEl = $('#link-modal-title');
-    const exportBtn = $('#links-export');
-    const importBtn = $('#links-import');
-    if (!grid || !addBtn || !window.HP) return;
-
-    const ctxMenu = document.createElement('div');
-    ctxMenu.className = 'ctx-menu';
-    ctxMenu.innerHTML = '<div class="ctx-menu__item ctx-menu__item--plain" id="ctx-edit">Edit link</div><div class="ctx-menu__item" id="ctx-delete">Remove link</div>';
-    document.body.appendChild(ctxMenu);
-    let ctxTarget = null;
-    let editing = null;
-    const closeCtx = () => { ctxMenu.classList.remove('open'); ctxTarget = null; };
-
-    const mine = () => HP.state.links.slice().sort((a, b) => (a.sort || 0) - (b.sort || 0) || String(a.created_at).localeCompare(String(b.created_at)));
-    const normalUrl = (u) => { u = u.trim(); if (!/^https?:\/\//i.test(u)) u = 'https://' + u; try { return new URL(u).href; } catch { return null; } };
-    const okColor = (c) => /^#[0-9a-f]{6}$/i.test(c || '') ? c : '#6C63FF';
-
-    // Links added before saving existed lived only in this browser: move them over once.
-    function moveOldLinks() {
-      const old = store.get('custom_links');
-      if (!Array.isArray(old) || !old.length || HP.mode !== 'cloud') return;
-      const have = new Set(HP.state.links.map(l => l.url));
-      old.forEach((l, i) => {
-        const url = normalUrl(String(l.url || ''));
-        if (!url || have.has(url) || !l.name) return;
-        HP.db.add('links', { title: String(l.name).slice(0, 80), url, color: okColor(l.color), group_name: 'Quick links', sort: 1000 + i * 10, clicks: 0 });
-      });
-      store.set('custom_links', []);
-    }
-
-    function card(link) {
-      const a = document.createElement('a');
-      a.className = 'link-card';
-      a.href = link.url;
-      a.target = '_blank';
-      a.rel = 'noopener';
-      a.dataset.custom = 'true';
-      a.dataset.id = link.id;
-      a.addEventListener('click', () => {
-        store.session.set('workspace_scroll', window.scrollY);
-        HP.db.update('links', link.id, { clicks: (link.clicks || 0) + 1 });
-      });
-      const icon = document.createElement('span');
-      icon.className = 'link-card__icon link-card__icon--text';
-      icon.style.background = okColor(link.color);
-      icon.textContent = link.title.slice(0, 2).toUpperCase();
-      const label = document.createElement('span');
-      label.className = 'link-card__label';
-      label.textContent = link.title;
-      a.append(icon, label);
-      a.addEventListener('contextmenu', e => {
-        e.preventDefault();
-        ctxTarget = link.id;
-        ctxMenu.style.left = Math.min(e.clientX, window.innerWidth - 170) + 'px';
-        ctxMenu.style.top = Math.min(e.clientY, window.innerHeight - 90) + 'px';
-        ctxMenu.classList.add('open');
-      });
-      return a;
-    }
-
-    function render() {
-      grid.querySelectorAll('.link-card[data-custom="true"]').forEach(el => el.remove());
-      mine().forEach(link => grid.insertBefore(card(link), addBtn));
-    }
-
-    function openModal(link) {
-      editing = link || null;
-      titleEl.textContent = link ? 'Edit Quick Link' : 'Add Quick Link';
-      saveBtn.textContent = link ? 'Save' : 'Add Link';
-      nameIn.value = link ? link.title : '';
-      urlIn.value = link ? link.url : '';
-      colorIn.value = link ? okColor(link.color) : '#6C63FF';
-      backdrop.classList.add('open');
-      backdrop.removeAttribute('aria-hidden');
-      nameIn.focus();
-    }
-    function closeModal() { backdrop.classList.remove('open'); backdrop.setAttribute('aria-hidden', 'true'); }
-
-    addBtn.addEventListener('click', e => { e.preventDefault(); openModal(null); });
-    cancelBtn.addEventListener('click', closeModal);
-    backdrop.addEventListener('click', e => { if (e.target === backdrop) closeModal(); });
-    document.addEventListener('keydown', e => { if (e.key === 'Escape') { closeModal(); closeCtx(); } });
-
-    saveBtn.addEventListener('click', () => {
-      const title = nameIn.value.trim().slice(0, 80);
-      const url = normalUrl(urlIn.value);
-      if (!title) { nameIn.focus(); return; }
-      if (!url) { urlIn.focus(); HP.toast('That address does not look right'); return; }
-      const color = okColor(colorIn.value);
-      if (editing) HP.db.update('links', editing.id, { title, url, color });
-      else HP.db.add('links', { title, url, color, group_name: 'Quick links', sort: Math.max(0, ...HP.state.links.map(l => l.sort || 0)) + 10, clicks: 0 });
-      render();
-      closeModal();
-    });
-    [nameIn, urlIn].forEach(el => el.addEventListener('keydown', e => { if (e.key === 'Enter') saveBtn.click(); }));
-
-    $('#ctx-edit').addEventListener('click', () => {
-      const link = HP.state.links.find(l => l.id === ctxTarget);
-      closeCtx();
-      if (link) openModal(link);
-    });
-    $('#ctx-delete').addEventListener('click', async () => {
-      const link = HP.state.links.find(l => l.id === ctxTarget);
-      closeCtx();
-      if (!link) return;
-      if (!(await HP.confirm('Remove this link?', `"${link.title}" will be removed from your quick links.`, 'Remove'))) return;
-      const gone = HP.db.remove('links', link.id);
-      render();
-      HP.toast('Link removed', { label: 'Undo', run: () => { HP.db.put('links', gone); render(); } });
-    });
-    document.addEventListener('click', e => { if (!ctxMenu.contains(e.target)) closeCtx(); });
-
-    exportBtn.addEventListener('click', () => {
-      const data = mine().map(l => ({ name: l.title, url: l.url, color: okColor(l.color) }));
-      const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = `workspace-links-${new Date().toISOString().slice(0, 10)}.json`;
-      a.click();
-      setTimeout(() => URL.revokeObjectURL(url), 2000);
-    });
-
-    importBtn.addEventListener('click', () => {
-      const input = document.createElement('input');
-      input.type = 'file';
-      input.accept = 'application/json';
-      input.onchange = async (e) => {
-        const file = e.target.files[0];
-        if (!file) return;
-        try {
-          const parsed = JSON.parse(await file.text());
-          const list = Array.isArray(parsed) ? parsed : parsed.links;
-          if (!Array.isArray(list)) throw new Error();
-          const have = new Set(HP.state.links.map(l => l.url));
-          let added = 0;
-          list.forEach((l, i) => {
-            const title = String(l.name || l.title || l.label || '').trim().slice(0, 80);
-            const url = normalUrl(String(l.url || ''));
-            if (!title || !url || have.has(url)) return;
-            have.add(url);
-            HP.db.add('links', { title, url, color: okColor(l.color), group_name: 'Quick links', sort: 2000 + i * 10, clicks: 0 });
-            added++;
-          });
-          render();
-          HP.toast(added ? `Imported ${added} link${added === 1 ? '' : 's'}` : 'Nothing new to import');
-        } catch { HP.toast('That file is not a links export'); }
-      };
-      input.click();
-    });
-
-    HP.onChange(() => { moveOldLinks(); render(); });
-    render();
-  })();
-
   // ========== DARK MODE TOGGLE ==========
   (function() {
     const themeToggle = $('#theme-toggle');
@@ -807,29 +600,6 @@
         window.scrollTo({ top: 0, behavior: 'smooth' });
       }
     });
-  })();
-
-  // ========== QUOTES ==========
-  (function() {
-    const quotes = [
-      "Done is better than perfect.",
-      "Ship it, then make it better.",
-      "Small steps every day lead to big results.",
-      "Systems beat motivation every time.",
-      "Consistency compounds.",
-      "Read the docs before the forums.",
-      "Security is a habit, not a feature.",
-      "Least privilege, always.",
-      "Backups you never tested are hopes.",
-      "Think long-term. Act today.",
-      "Linux: the freedom to create.",
-      "Learn it, build it, then teach it."
-    ];
-    const el = $('#quote-text');
-    if (!el) return;
-    const now = new Date();
-    const doy = Math.floor((now - new Date(now.getFullYear(), 0, 0)) / 86400000);
-    el.textContent = quotes[doy % quotes.length];
   })();
 
 })();
