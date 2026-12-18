@@ -3,7 +3,7 @@
 import { readSession, cookieFrom } from './lib/session.js';
 
 export const config = {
-  matcher: '/((?!login$|login\\.html$|login\\.js$|style\\.css$|api/login$|robots\\.txt$|manifest\\.json$|icon\\.svg$).*)',
+  matcher: '/((?!login$|login\\.html$|login\\.js$|style\\.css$|api/login$|api/lock$|robots\\.txt$|manifest\\.json$|icon\\.svg$).*)',
 };
 
 export default async function middleware(request) {

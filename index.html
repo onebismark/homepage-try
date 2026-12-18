@@ -46,7 +46,10 @@
 
     <div class="edit-banner" id="edit-banner" hidden>
       <span>Editing your page. Tap a quick link or any <b>Edit</b> button to change it.</span>
-      <button class="modal__btn modal__btn--save" id="edit-done" type="button">Done</button>
+      <span class="edit-banner__btns">
+        <button class="modal__btn modal__btn--cancel" id="edit-lock" type="button">Lock screen</button>
+        <button class="modal__btn modal__btn--save" id="edit-done" type="button">Done</button>
+      </span>
     </div>
 
     <!-- System Monitor Widget -->
@@ -283,6 +286,57 @@
         <button class="modal__btn modal__btn--cancel" id="modal-delete" hidden>Remove</button>
         <button class="modal__btn modal__btn--cancel" id="modal-cancel">Cancel</button>
         <button class="modal__btn modal__btn--save" id="modal-save">Add Link</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="lock-modal" aria-hidden="true">
+    <div class="modal modal--wide">
+      <h2 class="modal__title">Lock screen</h2>
+      <p class="list-hint">This is the screen that asks for your passphrase. Anyone who opens your address can see it, so keep it to things you are happy to show.</p>
+      <div class="lock-edit__preview">
+        <div class="lock-edit__avatar" id="le-avatar">LB</div>
+        <div>
+          <div class="lock-edit__title" id="le-title-prev">Good morning</div>
+          <div class="lock-edit__sub" id="le-sub-prev"></div>
+        </div>
+      </div>
+      <div class="modal__field">
+        <span class="modal__label">Circle</span>
+        <div class="seg-row" role="radiogroup" aria-label="Circle">
+          <label><input type="radio" name="le-kind" value="text" checked /> Letters</label>
+          <label><input type="radio" name="le-kind" value="image" /> Picture</label>
+          <label><input type="radio" name="le-kind" value="none" /> Nothing</label>
+        </div>
+      </div>
+      <div class="modal__field" id="le-text-field">
+        <label class="modal__label" for="le-text">Letters (up to 3)</label>
+        <input type="text" id="le-text" class="modal__input" maxlength="3" />
+      </div>
+      <div class="modal__field" id="le-image-field" hidden>
+        <span class="modal__label">Picture</span>
+        <div class="lock-edit__pic">
+          <button class="ws-btn" id="le-pick" type="button">Choose picture</button>
+          <span class="lock-edit__note" id="le-pic-note">Square photos look best. It is made small before saving.</span>
+          <input type="file" id="le-file" accept="image/*" hidden />
+        </div>
+      </div>
+      <div class="modal__field">
+        <label class="modal__label" for="le-title">Title</label>
+        <input type="text" id="le-title" class="modal__input" maxlength="60" placeholder="Leave empty for Good morning / afternoon / evening" />
+      </div>
+      <div class="modal__field">
+        <label class="modal__label" for="le-sub">Line under the title</label>
+        <input type="text" id="le-sub" class="modal__input" maxlength="120" />
+      </div>
+      <div class="modal__field">
+        <label class="modal__label" for="le-foot">Bottom text</label>
+        <input type="text" id="le-foot" class="modal__input" maxlength="120" />
+      </div>
+      <div class="modal__actions">
+        <button class="modal__btn modal__btn--cancel" id="le-reset">Reset</button>
+        <button class="modal__btn modal__btn--cancel" id="le-cancel">Cancel</button>
+        <button class="modal__btn modal__btn--save" id="le-save">Save</button>
       </div>
     </div>
   </div>

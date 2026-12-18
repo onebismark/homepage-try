@@ -411,6 +411,77 @@
     if (b && editors[b.dataset.edit]) editors[b.dataset.edit]();
   });
 
+
+  /* ---------------- Lock screen ---------------- */
+  const LOCK_DEFAULTS = { avatarText: 'LB', image: '', title: '', subtitle: 'Enter your passphrase to open your workspace', footer: 'Private · you stay signed in on this device until you log out' };
+  const lockModal = $('#lock-modal');
+  let lockDraft = null;
+  const greetNow = () => { const hr = new Date().getHours(); return hr < 5 ? 'Working late?' : hr < 12 ? 'Good morning' : hr < 17 ? 'Good afternoon' : 'Good evening'; };
+  const kind = () => (lockModal.querySelector('input[name="le-kind"]:checked') || {}).value;
+  function lockPreview() {
+    const av = $('#le-avatar');
+    av.replaceChildren();
+    av.classList.toggle('has-img', kind() === 'image' && Boolean(lockDraft.image));
+    av.hidden = kind() === 'none' || (kind() === 'text' && !$('#le-text').value.trim());
+    if (kind() === 'image' && lockDraft.image) av.append(h('img', { src: lockDraft.image, alt: '' }));
+    else av.textContent = kind() === 'image' ? '?' : $('#le-text').value.trim().toUpperCase();
+    $('#le-title-prev').textContent = $('#le-title').value.trim() || greetNow();
+    $('#le-sub-prev').textContent = $('#le-sub').value.trim();
+    $('#le-text-field').hidden = kind() !== 'text';
+    $('#le-image-field').hidden = kind() !== 'image';
+    $('#le-pic-note').textContent = lockDraft.image ? 'Picture ready. Choose another to replace it.' : 'Square photos look best. It is made small before saving.';
+  }
+  function fillLock(v) {
+    lockDraft = { ...LOCK_DEFAULTS, ...v };
+    const k = lockDraft.image ? 'image' : lockDraft.avatarText ? 'text' : 'none';
+    lockModal.querySelector(`input[name="le-kind"][value="${k}"]`).checked = true;
+    $('#le-text').value = lockDraft.avatarText || '';
+    $('#le-title').value = lockDraft.title || '';
+    $('#le-sub').value = lockDraft.subtitle || '';
+    $('#le-foot').value = lockDraft.footer || '';
+    lockPreview();
+  }
+  $('#edit-lock').addEventListener('click', () => { fillLock(S().lock || {}); openModal(lockModal); });
+  lockModal.addEventListener('input', lockPreview);
+  lockModal.addEventListener('change', lockPreview);
+  lockModal.addEventListener('click', (e) => { if (e.target === lockModal) closeModal(lockModal); });
+  $('#le-pick').addEventListener('click', () => $('#le-file').click());
+  $('#le-file').addEventListener('change', async (e) => {
+    const file = e.target.files[0];
+    e.target.value = '';
+    if (!file) return;
+    try {
+      const bmp = await createImageBitmap(file);
+      const size = 192;
+      const side = Math.min(bmp.width, bmp.height);
+      const cv = document.createElement('canvas');
+      cv.width = cv.height = size;
+      cv.getContext('2d').drawImage(bmp, (bmp.width - side) / 2, (bmp.height - side) / 2, side, side, 0, 0, size, size);
+      let q = 0.85, url = cv.toDataURL('image/jpeg', q);
+      while (url.length > 45000 && q > 0.4) { q -= 0.1; url = cv.toDataURL('image/jpeg', q); }
+      if (url.length > 45000) throw new Error('too big');
+      lockDraft.image = url;
+      lockPreview();
+    } catch { HP.toast('That picture could not be used. Try a JPG or PNG photo.'); }
+  });
+  $('#le-cancel').addEventListener('click', () => closeModal(lockModal));
+  $('#le-reset').addEventListener('click', () => fillLock({}));
+  $('#le-save').addEventListener('click', () => {
+    const k = kind();
+    const v = {
+      avatarText: k === 'text' ? $('#le-text').value.trim().toUpperCase().slice(0, 3) : '',
+      image: k === 'image' ? lockDraft.image || '' : '',
+      title: $('#le-title').value.trim().slice(0, 60),
+      subtitle: $('#le-sub').value.trim().slice(0, 120),
+      footer: $('#le-foot').value.trim().slice(0, 120),
+    };
+    if (k === 'image' && !v.image) { HP.toast('Choose a picture first'); return; }
+    HP.db.setting('lock', v);
+    try { localStorage.setItem('hp:lock', JSON.stringify(v)); } catch {}
+    closeModal(lockModal);
+    HP.toast('Lock screen saved');
+  });
+
   /* ---------------- Start ---------------- */
   function renderAll() {
     renderLinks();
