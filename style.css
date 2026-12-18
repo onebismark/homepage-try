@@ -1429,3 +1429,6 @@ body[data-time="night"] .clock__seconds {
 }
 
 [hidden] { display: none !important; }
+
+/* Letter icons for your own sites */
+.link-card__mono { font-family: var(--font-display); font-size: 14px; font-weight: 800; color: #fff; letter-spacing: 0.02em; }

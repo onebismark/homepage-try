@@ -831,18 +831,18 @@
   // ========== QUOTES ==========
   (function() {
     const quotes = [
-      "Focus on being productive instead of busy.",
-      "The secret of getting ahead is getting started.",
+      "Done is better than perfect.",
+      "Ship it, then make it better.",
       "Small steps every day lead to big results.",
       "Systems beat motivation every time.",
-      "Done is better than perfect.",
-      "Energy flows where attention goes.",
       "Consistency compounds.",
-      "A calm mind is a productive mind.",
+      "Read the docs before the forums.",
+      "Security is a habit, not a feature.",
+      "Least privilege, always.",
+      "Backups you never tested are hopes.",
       "Think long-term. Act today.",
-      "Open source is the heart of innovation.",
       "Linux: the freedom to create.",
-      "Code is poetry, debug is prose."
+      "Learn it, build it, then teach it."
     ];
     const el = $('#quote-text');
     if (!el) return;
