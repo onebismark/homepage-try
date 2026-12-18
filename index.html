@@ -16,8 +16,14 @@
 
   <link rel="stylesheet" href="style.css" />
 
-  <link rel="manifest" href="manifest.json" />
+  <link rel="manifest" href="/manifest.json" />
+  <link rel="icon" href="/icons/favicon-32.png" sizes="32x32" type="image/png" />
+  <link rel="icon" href="/icon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="Workspace" />
+  <meta name="application-name" content="My Workspace" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
 </head>
 <body>
@@ -35,6 +41,7 @@
         <button class="topbar__focus" id="focus-toggle" title="Focus mode (Alt+Shift+F)">🎯</button>
         <button class="topbar__fullscreen" id="fullscreen-toggle" title="Full screen (Alt+Shift+Enter)">🖥️</button>
         <button class="topbar__theme" id="theme-toggle" title="Toggle dark/light mode">🌙</button>
+        <button class="topbar__help" id="install-btn" title="Install as an app" aria-label="Install as an app" hidden>📲</button>
         <button class="topbar__help" id="edit-toggle" title="Edit this page" aria-pressed="false">✏️</button>
         <button class="topbar__help" id="help-toggle" title="Keyboard shortcuts">ℹ️</button>
         <button class="topbar__help topbar__logout" id="logout-btn" title="Log out" aria-label="Log out">
@@ -246,6 +253,7 @@
         <div class="shortcut-item"><kbd>Alt + Shift + F</kbd><span>Focus mode (hide extra UI)</span></div>
         <div class="shortcut-item"><kbd>Alt + Shift + Enter</kbd><span>Full screen mode</span></div>
         <div class="shortcut-item"><kbd>Ctrl + Enter</kbd><span>Search in a new tab</span></div>
+        <div class="shortcut-item"><kbd>📲</kbd><span>Install as an app. On iPhone: Share, then Add to Home Screen</span></div>
         <div class="shortcut-item"><kbd>N</kbd><span>New note</span></div>
         <div class="shortcut-item"><kbd>!gh !aw !aur !yt !w</kbd><span>GitHub, Arch Wiki, AUR, YouTube, Wikipedia</span></div>
         <div class="shortcut-item"><kbd>!mdn !npm !so !cve</kbd><span>MDN, npm, Stack Overflow, CVE</span></div>
@@ -372,10 +380,12 @@
 
   <div class="ws-toast" id="toast" role="status" aria-live="polite" hidden></div>
 
+  <script src="loadbar.js" data-color="#6C63FF"></script>
   <script src="icons.js"></script>
   <script src="data.js"></script>
   <script src="script.js"></script>
   <script src="workspace.js"></script>
   <script src="page.js"></script>
+  <script src="pwa.js"></script>
 </body>
 </html>

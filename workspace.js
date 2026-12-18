@@ -252,6 +252,12 @@
     if (HP.pending) await Promise.race([HP.flush(), new Promise((r) => setTimeout(r, 4000))]);
     try { await fetch('/api/logout', { method: 'POST', credentials: 'same-origin', headers: { 'content-type': 'application/json' }, body: '{}' }); } catch {}
     HP.clearCache();
+    // Remove this device's offline copy of the page too.
+    try {
+      if (navigator.serviceWorker && navigator.serviceWorker.controller) navigator.serviceWorker.controller.postMessage('logout');
+      for (const k of await caches.keys()) if (k.startsWith('hp-')) await caches.delete(k);
+    } catch {}
+    if (window.LoadBar) LoadBar.navigate();
     location.replace('/login');
   });
 
@@ -274,6 +280,6 @@
   window.addEventListener('pagehide', sendAll);
   document.addEventListener('visibilitychange', () => { if (document.hidden) sendAll(); });
 
-  HP.load();
+  if (window.LoadBar) LoadBar.track(HP.load()); else HP.load();
   HP.api('GET', null, '/api/me').catch(() => {}); // keeps the sign-in fresh while you use the page
 })();
