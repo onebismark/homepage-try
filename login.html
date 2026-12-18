@@ -35,6 +35,9 @@
       background: linear-gradient(135deg, #6C63FF, #3C78FF 55%, #1EB4C8);
       box-shadow: 0 0 0 4px rgba(108,99,255,.18), 0 14px 40px rgba(108,99,255,.35);
     }
+    .lock__avatar img { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; display: block; }
+    .lock__avatar.has-img { background: none; }
+    .lock__sub:empty, .lock__foot:empty { display: none; }
     .lock__hello { font-family: var(--font-display); font-weight: 700; font-size: 18px; color: var(--text-primary); }
     .lock__sub { font-size: 13px; color: var(--text-muted); margin-top: -8px; }
     .lock__form {
@@ -74,9 +77,9 @@
       <div class="lock__time" id="t">--:--</div>
     </div>
     <div class="lock__mid">
-      <div class="lock__avatar" aria-hidden="true">LB</div>
+      <div class="lock__avatar" id="av" aria-hidden="true">LB</div>
       <div class="lock__hello" id="hello">Welcome back</div>
-      <div class="lock__sub">Enter your passphrase to open your workspace</div>
+      <div class="lock__sub" id="sub">Enter your passphrase to open your workspace</div>
       <form class="lock__form" id="f" autocomplete="on">
         <input class="lock__input" id="p" name="password" type="password" autocomplete="current-password" placeholder="Passphrase" aria-label="Passphrase" required spellcheck="false" autocapitalize="off" />
         <button class="lock__eye" id="s" type="button" aria-pressed="false" aria-label="Show passphrase" title="Show passphrase">
@@ -89,7 +92,7 @@
       </form>
       <p class="lock__err" id="e" role="alert"></p>
     </div>
-    <div class="lock__foot">Private · you stay signed in on this device until you log out</div>
+    <div class="lock__foot" id="foot">Private · you stay signed in on this device until you log out</div>
   </main>
   <script src="login.js"></script>
 </body>

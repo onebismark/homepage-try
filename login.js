@@ -7,8 +7,34 @@
     var d = new Date(), h = d.getHours();
     $('t').textContent = String(h % 12 || 12) + ':' + String(d.getMinutes()).padStart(2, '0');
     $('d').textContent = days[d.getDay()] + ', ' + d.getDate() + ' ' + months[d.getMonth()];
-    $('hello').textContent = h < 5 ? 'Working late?' : h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening';
+    $('hello').textContent = (look && look.title) || (h < 5 ? 'Working late?' : h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening');
   }
+  // Your own look for this screen (set in edit mode on the homepage).
+  var look = null;
+  try { look = JSON.parse(localStorage.getItem('hp:lock') || 'null'); } catch (err) {}
+  function apply(v) {
+    if (!v) return;
+    look = v;
+    var av = $('av');
+    av.replaceChildren();
+    if (v.image) {
+      var img = document.createElement('img');
+      img.src = v.image; img.alt = '';
+      av.appendChild(img); av.classList.add('has-img');
+    } else {
+      av.textContent = v.avatarText || ''; av.classList.remove('has-img');
+      av.style.display = v.avatarText ? '' : 'none';
+    }
+    $('sub').textContent = v.subtitle || '';
+    $('foot').textContent = v.footer || '';
+    tick();
+  }
+  apply(look);
+  fetch('/api/lock', { credentials: 'same-origin', cache: 'no-store' })
+    .then(function (r) { return r.ok ? r.json() : null; })
+    .then(function (v) { if (v) { apply(v); try { localStorage.setItem('hp:lock', JSON.stringify(v)); } catch (err) {} } })
+    .catch(function () {});
+
   tick(); setInterval(tick, 5000);
 
   // Soft moving background, drawn small and slow so it costs almost nothing.
