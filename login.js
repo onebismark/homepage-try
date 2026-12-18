@@ -92,7 +92,7 @@
     fetch('/api/login', { method: 'POST', credentials: 'same-origin', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ passphrase: p.value }) })
       .then(function (r) { return r.json().catch(function () { return {}; }).then(function (d) { return { ok: r.ok, d: d }; }); })
       .then(function (r) {
-        if (r.ok) { location.replace(next()); return; }
+        if (r.ok) { if (window.LoadBar) LoadBar.navigate(); location.replace(next()); return; }
         fail(r.d.error || 'Could not sign in. Try again.');
       })
       .catch(function () { fail('No connection. Check your internet and try again.'); });

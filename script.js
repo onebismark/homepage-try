@@ -473,6 +473,7 @@
       if (newTab) { window.open(dest, '_blank', 'noopener'); return; }
       store.session.set('workspace_scroll', window.scrollY);
       store.session.set('workspace_search', q);
+      if (window.LoadBar) LoadBar.navigate();
       window.location.href = dest;
     }
 
