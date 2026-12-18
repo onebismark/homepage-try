@@ -21,8 +21,8 @@ const TYPES = {
   },
   links: {
     table: 'hp_links', order: 'group_name.asc,sort.asc,created_at.asc',
-    defaults: { title: '', url: '', group_name: 'Daily', sort: 0, clicks: 0 },
-    fields: { title: ['str', 80], url: ['url'], group_name: ['str', 40], sort: ['int', -1e9, 1e9], clicks: ['int', 0, 1e9] },
+    defaults: { title: '', url: '', group_name: 'Quick links', sort: 0, clicks: 0, color: '#6C63FF' },
+    fields: { title: ['str', 80], url: ['url'], group_name: ['str', 40], sort: ['int', -1e9, 1e9], clicks: ['int', 0, 1e9], color: ['color'] },
   },
 };
 const SETTING_KEY = /^[a-z][a-z0-9_]{1,39}$/;
@@ -51,6 +51,9 @@ function clean(type, input, creating) {
         if (!/^https?:$/.test(u.protocol)) throw new Error('Links must start with http:// or https://');
         out[name] = u.href.slice(0, 2000); break;
       }
+      case 'color':
+        if (typeof v !== 'string' || !/^#[0-9a-f]{6}$/i.test(v)) throw new Error('color must look like #6C63FF');
+        out[name] = v; break;
       case 'tags':
         if (!Array.isArray(v)) throw new Error('tags must be a list');
         out[name] = [...new Set(v.map((t) => String(t).trim().toLowerCase().slice(0, 30)).filter(Boolean))].slice(0, 12); break;
@@ -129,6 +132,6 @@ export default async function handler(req, res) {
     return send(res, 405, { error: 'Method not allowed' });
   } catch (e) {
     const msg = String(e && e.message || e);
-    return send(res, /must|needs|valid|start with|Nothing/.test(msg) ? 400 : 502, { error: msg });
+    return send(res, /must|needs|valid|start with|Nothing|look like/.test(msg) ? 400 : 502, { error: msg });
   }
 }

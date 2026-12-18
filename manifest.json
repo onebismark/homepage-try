@@ -1,11 +1,11 @@
 {
-  "name": "Home · Bismark",
-  "short_name": "Home",
+  "name": "My Workspace",
+  "short_name": "Workspace",
   "description": "Private developer homepage",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
-  "background_color": "#0d1117",
-  "theme_color": "#0d1117",
+  "background_color": "#0A0E1A",
+  "theme_color": "#0A0E1A",
   "icons": [{ "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }]
 }

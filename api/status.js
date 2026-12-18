@@ -9,7 +9,6 @@ export const DEFAULT_SITES = [
   { name: 'MX Drive', url: 'https://lordbismark.me/mxdrive' },
   { name: 'Dashboard (ctrl)', url: 'https://ctrl.lordbismark.me/' },
   { name: 'Markmix Digital', url: 'https://markmix-digital.vercel.app/' },
-  { name: 'Oscar Wizzy Foundation', url: 'https://oscar-wizzy-foundation.vercel.app/' },
 ];
 
 function allowed(raw) {

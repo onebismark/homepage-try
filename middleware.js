@@ -1,18 +1,19 @@
-// Gate in front of every page and file. Only requests that came through Cloudflare Access
-// (home.lordbismark.me) get in; the vercel.app address and anything else get a plain "private" page.
-import { verifyAccess, tokenFrom } from './lib/access.js';
+// Gate in front of every page and file. Without a valid sign-in cookie, pages go to
+// /login and API calls get 401. The login page and the few files it needs stay open.
+import { readSession, cookieFrom } from './lib/session.js';
 
-export const config = { matcher: '/((?!robots\\.txt$).*)' };
+export const config = {
+  matcher: '/((?!login$|login\\.html$|login\\.js$|style\\.css$|api/login$|robots\\.txt$|manifest\\.json$|icon\\.svg$).*)',
+};
 
 export default async function middleware(request) {
-  const claims = await verifyAccess(tokenFrom((name) => request.headers.get(name)), process.env);
-  if (claims) return; // carry on to the page
-  return new Response('This page is private.\n', {
-    status: 401,
-    headers: {
-      'content-type': 'text/plain; charset=utf-8',
-      'cache-control': 'no-store',
-      'x-robots-tag': 'noindex, nofollow, noarchive',
-    },
-  });
+  const session = await readSession(cookieFrom(request.headers.get('cookie')), process.env);
+  if (session) return; // signed in: carry on
+  const url = new URL(request.url);
+  const noStore = { 'cache-control': 'no-store', 'x-robots-tag': 'noindex, nofollow, noarchive' };
+  if (url.pathname.startsWith('/api/')) {
+    return new Response(JSON.stringify({ error: 'Not signed in' }), { status: 401, headers: { ...noStore, 'content-type': 'application/json' } });
+  }
+  const next = url.pathname === '/' ? '' : `?next=${encodeURIComponent(url.pathname + url.search)}`;
+  return new Response(null, { status: 302, headers: { ...noStore, location: `/login${next}` } });
 }

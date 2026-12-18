@@ -1,420 +1,478 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="robots" content="noindex, nofollow, noarchive, nosnippet, noimageindex" />
-  <meta name="referrer" content="no-referrer" />
-  <meta name="theme-color" content="#0d1117" />
-  <title>Home · Bismark</title>
-  <link rel="icon" href="icon.svg" type="image/svg+xml" />
-  <link rel="manifest" href="manifest.json" />
-  <script src="theme.js"></script>
+  <meta name="googlebot" content="noindex, nofollow, noarchive, nosnippet, noimageindex" />
+  <meta name="bingbot" content="noindex, nofollow, noarchive, nosnippet, noimageindex" />
+  <meta name="description" content="My Workspace — Personal Browser Homepage" />
+  <meta name="theme-color" content="#0A0E1A" />
+  <title>My Workspace — Lord Bismark</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;700;800&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet" />
+
   <link rel="stylesheet" href="style.css" />
+
+  <link rel="manifest" href="manifest.json" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
 </head>
 <body>
-  <a class="skip" href="#search-input">Skip to search</a>
 
-  <header class="top">
-    <div class="top__hello">
-      <p class="top__greet" id="greet">Hello, Bismark</p>
-      <p class="top__date" id="today-date"></p>
-    </div>
-    <div class="top__actions">
-      <span class="sync" id="sync" data-state="loading" title="Where your notes, to-dos and links are saved">Loading</span>
-      <button class="btn btn--ghost" id="theme-btn" type="button" title="Switch light or dark (Alt+T)">Theme</button>
-      <button class="btn btn--ghost" id="keys-btn" type="button" title="Keyboard shortcuts (?)">Keys</button>
-      <button class="btn btn--danger" id="logout-btn" type="button" title="Log out of home.lordbismark.me">Log out</button>
-    </div>
-  </header>
+  <canvas id="aurora" aria-hidden="true"></canvas>
 
-  <nav class="jump" aria-label="Sections">
-    <a href="#links">Links</a>
-    <a href="#markmix">Markmix Digital</a>
-    <a href="#me">Personal</a>
-    <a href="#tasks">To-dos</a>
-    <a href="#notes">Notebook</a>
-    <a href="#status">Site status</a>
-    <a href="#tools">Tools</a>
-    <a href="#github">GitHub</a>
-    <a href="#resources">Resources</a>
-  </nav>
+  <div class="page-wrapper">
 
-  <main>
-    <section class="search" aria-label="Search">
-      <div class="clock" aria-hidden="true"><span id="clock-hm">--:--</span><span class="clock__s" id="clock-s">--</span></div>
-      <form class="search__bar" id="search-form" role="search" autocomplete="off">
-        <button class="search__engine" id="engine-btn" type="button" aria-haspopup="listbox" aria-expanded="false" title="Choose search engine (Alt+E)">
-          <span id="engine-name">Google</span>
-          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
+    <!-- Focus Mode Indicator -->
+    <div class="focus-indicator" id="focus-indicator">🔒 Focus Mode</div>
+
+    <header class="topbar">
+      <div class="topbar__greeting" id="greeting">Good morning, Lord Bismark ☥</div>
+      <div class="topbar__actions">
+        <button class="topbar__focus" id="focus-toggle" title="Focus mode (Alt+Shift+F)">🎯</button>
+        <button class="topbar__fullscreen" id="fullscreen-toggle" title="Full screen (Alt+Shift+Enter)">🖥️</button>
+        <button class="topbar__theme" id="theme-toggle" title="Toggle dark/light mode">🌙</button>
+        <button class="topbar__help" id="help-toggle" title="Keyboard shortcuts">ℹ️</button>
+        <button class="topbar__help topbar__logout" id="logout-btn" title="Log out" aria-label="Log out">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 3v9"/><path d="M6.3 6.6a8 8 0 1 0 11.4 0"/></svg>
         </button>
-        <input id="search-input" class="search__input" type="search" placeholder="Search, type an address, or !gh, !aw, !yt…" spellcheck="false" aria-label="Search" aria-autocomplete="list" aria-controls="suggest" enterkeyhint="search" />
-        <button class="search__go" type="submit" aria-label="Search">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.5" y2="16.5"/></svg>
-        </button>
-        <ul class="engines" id="engine-menu" role="listbox" aria-label="Search engines" hidden></ul>
-        <ul class="suggest" id="suggest" role="listbox" aria-label="Suggestions" hidden></ul>
-      </form>
-      <p class="search__hint"><kbd>/</kbd> search · <kbd>Ctrl</kbd>+<kbd>Enter</kbd> new tab · <kbd>!</kbd> shortcuts · <kbd>?</kbd> all keys</p>
+        <div class="topbar__date" id="date-display"></div>
+      </div>
+    </header>
+
+    <!-- System Monitor Widget -->
+    <section class="system-monitor" id="system-monitor">
+      <div class="system-stats">
+        <div class="stat">
+          <span class="stat-label">💾 RAM</span>
+          <span class="stat-value" id="ram-usage">—</span>
+        </div>
+        <div class="stat">
+          <span class="stat-label">🔋 Battery</span>
+          <span class="stat-value" id="battery-status">—</span>
+        </div>
+        <div class="stat">
+          <span class="stat-label">🌐 Connection</span>
+          <span class="stat-value" id="connection-status">—</span>
+        </div>
+        <div class="stat" title="Where your notes, to-dos and links are saved">
+          <span class="stat-label">☁️ Sync</span>
+          <span class="stat-value" id="sync-status">…</span>
+        </div>
+        <div class="stat offline-indicator" id="offline-indicator" style="display: none;">
+          <span class="stat-label">📡</span>
+          <span class="stat-value">Offline Mode</span>
+        </div>
+      </div>
     </section>
 
-    <div class="grid">
-      <section class="panel panel--wide" id="links" aria-labelledby="links-h">
-        <div class="panel__head">
-          <h2 id="links-h">Links</h2>
-          <div class="panel__tools">
-            <button class="btn btn--small" id="link-add" type="button">Add link</button>
-            <button class="btn btn--small btn--ghost" id="links-edit" type="button" aria-pressed="false">Edit</button>
-            <button class="btn btn--small btn--ghost" id="links-export" type="button">Export</button>
-            <button class="btn btn--small btn--ghost" id="links-import" type="button">Import</button>
-            <input type="file" id="links-file" accept="application/json,.json" hidden />
-          </div>
-        </div>
-        <div class="most" id="most-used" hidden>
-          <h3 class="sub">Most used</h3>
-          <div class="tiles" id="most-tiles"></div>
-        </div>
-        <div id="link-groups"></div>
-      </section>
+    <section class="hero" aria-label="Current time">
+      <div class="clock" id="clock" aria-live="polite">
+        <span id="clock-time">00:00</span>
+        <span class="clock__seconds" id="clock-seconds">00</span>
+        <span class="clock__ampm" id="clock-ampm">AM</span>
+      </div>
+      <div class="timezone-info" id="timezone-info"></div>
+    </section>
 
-      <section class="panel" id="today" aria-labelledby="today-h">
-        <div class="panel__head"><h2 id="today-h">Today</h2></div>
-        <div class="weather" id="weather">
-          <div class="weather__now"><span class="weather__temp" id="w-temp">--</span><span id="w-text">Loading weather</span></div>
-          <div class="weather__meta"><span id="w-place">Kumasi</span> · <span id="w-range"></span> · <button class="link-btn" id="w-change" type="button">Change place</button></div>
-          <ol class="weather__days" id="w-days"></ol>
+    <section class="search-section" aria-label="Web search">
+      <div class="search-bar" id="search-bar">
+        <div class="search-bar__engine" id="engine-btn" title="Switch engine" tabindex="0">
+          <svg id="engine-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
         </div>
-        <div class="timer" id="timer">
-          <h3 class="sub">Focus timer</h3>
-          <div class="timer__face" id="timer-face" role="timer" aria-live="off">25:00</div>
-          <div class="timer__modes" role="group" aria-label="Timer length">
-            <button class="chip is-on" type="button" data-min="25" data-label="Focus">Focus 25</button>
-            <button class="chip" type="button" data-min="5" data-label="Short break">Break 5</button>
-            <button class="chip" type="button" data-min="15" data-label="Long break">Break 15</button>
-            <button class="chip" type="button" data-min="50" data-label="Deep work">Deep 50</button>
-          </div>
-          <div class="timer__ctl">
-            <button class="btn" id="timer-go" type="button">Start</button>
-            <button class="btn btn--ghost" id="timer-reset" type="button">Reset</button>
-            <span class="muted" id="timer-count"></span>
-          </div>
-        </div>
-      </section>
+        <input type="text" id="search-input" class="search-bar__input" placeholder="Search the web…" autocomplete="off" spellcheck="false" />
+        <button class="search-bar__clear" id="search-clear" title="Clear input" aria-label="Clear search">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+        <button class="search-bar__submit" id="search-submit" aria-label="Submit search">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"/></svg>
+        </button>
+      </div>
+      <div class="search-engines" id="engine-menu">
+        <button class="engine-opt active" data-url="https://www.google.com/search?q=" data-name="Google">Google</button>
+        <button class="engine-opt" data-url="https://duckduckgo.com/?q=" data-name="DuckDuckGo">DuckDuckGo</button>
+        <button class="engine-opt" data-url="https://www.bing.com/search?q=" data-name="Bing">Bing</button>
+        <button class="engine-opt" data-url="https://search.brave.com/search?q=" data-name="Brave">Brave</button>
+        <button class="engine-opt" data-url="https://www.perplexity.ai/search?q=" data-name="Perplexity">Perplexity</button>
+        <div class="engine-divider">Open Source</div>
+        <button class="engine-opt" data-url="https://searx.be/search?q=" data-name="SearXNG">SearXNG</button>
+        <button class="engine-opt" data-url="https://metager.org/meta/meta.ger3?eingabe=" data-name="MetaGer">MetaGer</button>
+        <button class="engine-opt" data-url="https://www.qwant.com/?q=" data-name="Qwant">Qwant</button>
+        <button class="engine-opt" data-url="https://www.startpage.com/sp/search?query=" data-name="Startpage">Startpage</button>
+        <button class="engine-opt" data-url="https://www.mojeek.com/search?q=" data-name="Mojeek">Mojeek</button>
+      </div>
+      <div class="search-hint"><kbd>/</kbd> Search • <kbd>!gh</kbd> Shortcuts • <kbd>?</kbd> Help • <kbd>Esc</kbd> Close • <kbd>Alt+Shift+F</kbd> Focus • <kbd>Alt+Shift+Enter</kbd> Fullscreen</div>
+    </section>
 
-      <section class="panel" id="markmix" aria-labelledby="mm-h">
-        <div class="panel__head"><h2 id="mm-h">Markmix Digital</h2><a class="btn btn--small btn--ghost" href="https://markmix-digital.vercel.app/dashboard" target="_blank" rel="noopener">Dashboard</a></div>
-        <p class="lead">Websites, web apps, branding and tech help for businesses, creators and organisations, in Ghana and beyond. Founded 2023.</p>
-        <div class="tiles tiles--compact">
-          <a class="tile" href="https://markmix-digital.vercel.app/" target="_blank" rel="noopener"><span class="tile__mark">MD</span><span>Website</span></a>
-          <a class="tile" href="https://markmix-digital.vercel.app/services" target="_blank" rel="noopener"><span class="tile__mark">Sv</span><span>Services</span></a>
-          <a class="tile" href="https://markmix-digital.vercel.app/pricing" target="_blank" rel="noopener"><span class="tile__mark">Pr</span><span>Pricing</span></a>
-          <a class="tile" href="https://markmix-digital.vercel.app/work" target="_blank" rel="noopener"><span class="tile__mark">Wk</span><span>Our work</span></a>
-          <a class="tile" href="https://markmix-digital.vercel.app/tools" target="_blank" rel="noopener"><span class="tile__mark">Tl</span><span>Free tools</span></a>
-          <a class="tile" href="https://markmix-digital.vercel.app/contact" target="_blank" rel="noopener"><span class="tile__mark">Ct</span><span>Contact form</span></a>
-          <a class="tile" href="https://github.com/Markmix-Digital" target="_blank" rel="noopener"><span class="tile__mark">GH</span><span>GitHub org</span></a>
-          <a class="tile" href="https://vercel.com/dashboard" target="_blank" rel="noopener"><span class="tile__mark">Vc</span><span>Vercel</span></a>
-        </div>
-        <h3 class="sub">Services</h3>
-        <ul class="services">
-          <li><strong>Websites</strong><span>Business sites, portfolios and landing pages with their own edit dashboard, SEO and hosting help.</span></li>
-          <li><strong>Web apps &amp; tools</strong><span>Booking systems, dashboards, internal tools and customer portals, with logins, payments and support.</span></li>
-          <li><strong>Branding &amp; design</strong><span>Logos, brand colours, flyers, business cards and print designs.</span></li>
-          <li><strong>Tech consulting &amp; IT</strong><span>Domains, business email, security check-ups, device and network setup, training.</span></li>
-        </ul>
-        <h3 class="sub">Starting prices</h3>
-        <table class="prices">
-          <tbody>
-            <tr><th scope="row">Starter site</th><td>from GH₵ 1,200</td><td class="muted">1 page, about 1 week</td></tr>
-            <tr><th scope="row">Business site</th><td>from GH₵ 3,000</td><td class="muted">up to 6 pages, 2–4 weeks</td></tr>
-            <tr><th scope="row">Web app</th><td>from GH₵ 8,000</td><td class="muted">written quote, paid in milestones</td></tr>
-            <tr><th scope="row">Care plan</th><td>GH₵ 150 / month</td><td class="muted">for sites we built</td></tr>
-            <tr><th scope="row">App support</th><td>GH₵ 500 / month</td><td class="muted">for apps we built</td></tr>
-          </tbody>
-        </table>
-        <p class="muted small">These match the Markmix pricing page. If you change prices there, change them here too.</p>
-      </section>
+    <section class="most-visited-section" id="most-visited-section">
+      <div class="most-visited-header">
+        <h3 class="most-visited-title">⭐ Most Visited</h3>
+        <button class="most-visited-clear" id="most-visited-clear" title="Reset most visited">↺</button>
+      </div>
+      <div class="most-visited-grid" id="most-visited-grid">
+        <div class="most-visited-empty">Click links to build your most visited list</div>
+      </div>
+    </section>
 
-      <section class="panel" id="me" aria-labelledby="me-h">
-        <div class="panel__head"><h2 id="me-h">Personal</h2><a class="btn btn--small btn--ghost" href="https://ctrl.lordbismark.me/" target="_blank" rel="noopener">Site dashboard</a></div>
-        <div class="tiles tiles--compact">
-          <a class="tile" href="https://lordbismark.me/" target="_blank" rel="noopener"><span class="tile__mark">LB</span><span>lordbismark.me</span></a>
-          <a class="tile" href="https://lordbismark.me/cv" target="_blank" rel="noopener"><span class="tile__mark">CV</span><span>CV</span></a>
-          <a class="tile" href="https://lordbismark.me/projects" target="_blank" rel="noopener"><span class="tile__mark">Pj</span><span>Projects</span></a>
-          <a class="tile" href="https://lordbismark.me/blog" target="_blank" rel="noopener"><span class="tile__mark">Bl</span><span>Blog</span></a>
-          <a class="tile" href="https://lordbismark.me/til" target="_blank" rel="noopener"><span class="tile__mark">TL</span><span>Learning log</span></a>
-          <a class="tile" href="https://ctrl.lordbismark.me/md" target="_blank" rel="noopener"><span class="tile__mark">Md</span><span>Markmix in ctrl</span></a>
-          <a class="tile" href="https://lordbismark.me/mxdrive" target="_blank" rel="noopener"><span class="tile__mark">MX</span><span>MX Drive</span></a>
-          <a class="tile" href="https://github.com/onebismark/onebismark-mxpass" target="_blank" rel="noopener"><span class="tile__mark">MP</span><span>MXPass</span></a>
+    <section class="links-section" aria-label="Quick links">
+      <div class="links-header">
+        <h3 class="links-title">🔗 Quick Links</h3>
+        <div class="links-actions">
+          <button class="links-export" id="links-export" title="Export links">📤</button>
+          <button class="links-import" id="links-import" title="Import links">📥</button>
         </div>
-        <h3 class="sub">Find me</h3>
-        <ul class="plain-links">
-          <li><a href="https://blacksky.community/profile/did:plc:n2romueix7j5qqlc6n4263qv" target="_blank" rel="noopener">Blacksky</a></li>
-          <li><a href="https://lordbismark.bio.link" target="_blank" rel="noopener">All links (bio.link)</a></li>
-          <li><a href="https://www.linkedin.com/in/bismark-agyapong" target="_blank" rel="noopener">LinkedIn</a></li>
-          <li><a href="https://github.com/onebismark" target="_blank" rel="noopener">GitHub · onebismark</a></li>
-          <li><a href="https://wa.me/233552628597" target="_blank" rel="noopener">WhatsApp</a></li>
-          <li><a href="https://lordbismark.me/contact" target="_blank" rel="noopener">Contact form</a></li>
-        </ul>
-        <h3 class="sub">Accounts I build with</h3>
-        <ul class="plain-links">
-          <li><a href="https://supabase.com/dashboard/projects" target="_blank" rel="noopener">Supabase</a></li>
-          <li><a href="https://dash.cloudflare.com/" target="_blank" rel="noopener">Cloudflare</a></li>
-          <li><a href="https://one.dash.cloudflare.com/" target="_blank" rel="noopener">Cloudflare Zero Trust</a></li>
-          <li><a href="https://resend.com/emails" target="_blank" rel="noopener">Resend</a></li>
-          <li><a href="https://dashboard.render.com/" target="_blank" rel="noopener">Render</a></li>
-          <li><a href="https://app.netlify.com/" target="_blank" rel="noopener">Netlify</a></li>
-          <li><a href="https://education.github.com/pack" target="_blank" rel="noopener">GitHub Education</a></li>
-          <li><a href="https://pagespeed.web.dev/" target="_blank" rel="noopener">PageSpeed</a></li>
-        </ul>
-      </section>
+      </div>
+      <div class="links-grid" id="links-grid">
 
-      <section class="panel" id="tasks" aria-labelledby="tasks-h">
-        <div class="panel__head">
-          <h2 id="tasks-h">To-dos</h2>
-          <div class="panel__tools">
-            <div class="seg" role="group" aria-label="Show">
-              <button type="button" class="is-on" data-show="open">Open</button>
-              <button type="button" data-show="done">Done</button>
-              <button type="button" data-show="all">All</button>
-            </div>
-          </div>
-        </div>
-        <form class="todo-add" id="todo-form">
-          <input class="field" id="todo-text" placeholder="Add a to-do and press Enter" aria-label="New to-do" maxlength="500" />
-          <input class="field field--date" id="todo-due" type="date" aria-label="Due date" />
-          <select class="field field--prio" id="todo-prio" aria-label="Priority">
-            <option value="0">Normal</option>
-            <option value="1">High</option>
-            <option value="2">Urgent</option>
-          </select>
-          <button class="btn" type="submit">Add</button>
-        </form>
-        <ul class="todos" id="todo-list"></ul>
-        <div class="todo-foot"><span class="muted small" id="todo-count"></span><button class="link-btn" id="todo-clear" type="button">Clear finished</button></div>
-      </section>
+        <a class="link-card" href="https://mail.google.com" target="_blank" rel="noopener" data-label="Gmail">
+          <span class="link-card__icon" style="background:#EA4335"><svg width="22" height="22" viewBox="0 0 24 24" fill="white" aria-hidden="true"><path d="M24 5.457v13.909c0 .904-.732 1.636-1.636 1.636h-3.819V11.73L12 16.64l-6.545-4.91v9.273H1.636A1.636 1.636 0 0 1 0 19.366V5.457c0-2.023 2.309-3.178 3.927-1.964L5.455 4.64 12 9.548l6.545-4.91 1.528-1.145C21.69 2.28 24 3.434 24 5.457z"/></svg></span>
+          <span class="link-card__label">Gmail</span>
+        </a>
 
-      <section class="panel panel--wide" id="notes" aria-labelledby="notes-h">
-        <div class="panel__head">
-          <h2 id="notes-h">Notebook</h2>
-          <div class="panel__tools">
-            <button class="btn btn--small" id="note-new" type="button" title="New note (N)">New note</button>
-            <button class="btn btn--small btn--ghost" id="notes-export" type="button">Export all</button>
-          </div>
-        </div>
+        <a class="link-card" href="https://calendar.google.com" target="_blank" rel="noopener" data-label="Calendar">
+          <span class="link-card__icon" style="background:#1967D2"><svg width="22" height="22" viewBox="0 0 24 24" fill="white" aria-hidden="true"><path d="M18.316 5.684H24v12.632h-5.684V5.684zM5.684 24h12.632v-5.684H5.684V24zM18.316 5.684V0H1.895A1.894 1.894 0 0 0 0 1.895v16.421h5.684V5.684h12.632zm-7.207 6.25v-.065c.272-.144.5-.349.687-.617s.279-.595.279-.982c0-.379-.099-.72-.3-1.025a2.05 2.05 0 0 0-.832-.714 2.703 2.703 0 0 0-1.197-.257c-.6 0-1.094.156-1.481.467-.386.311-.65.671-.793 1.078l1.085.452c.086-.249.224-.461.413-.633.189-.172.445-.257.767-.257.33 0 .602.088.816.264a.86.86 0 0 1 .322.703c0 .33-.12.589-.36.778-.24.19-.535.284-.886.284h-.567v1.085h.633c.407 0 .748.109 1.02.327.272.218.407.499.407.843 0 .336-.129.614-.387.832s-.565.327-.924.327c-.351 0-.651-.103-.897-.311-.248-.208-.422-.502-.521-.881l-1.096.452c.178.616.505 1.082.977 1.401.472.319.984.478 1.538.477a2.84 2.84 0 0 0 1.293-.291c.382-.193.684-.458.902-.794.218-.336.327-.72.327-1.149 0-.429-.115-.797-.344-1.105a2.067 2.067 0 0 0-.881-.689zm2.093-1.931l.602.913L15 10.045v5.744h1.187V8.446h-.827l-2.158 1.557zM22.105 0h-3.289v5.184H24V1.895A1.894 1.894 0 0 0 22.105 0zm-3.289 23.5l4.684-4.684h-4.684V23.5zM0 22.105C0 23.152.848 24 1.895 24h3.289v-5.184H0v3.289z"/></svg></span>
+          <span class="link-card__label">Calendar</span>
+        </a>
+
+        <a class="link-card" href="https://drive.google.com" target="_blank" rel="noopener" data-label="Drive">
+          <span class="link-card__icon" style="background:#0F9D58"><svg width="22" height="22" viewBox="0 0 24 24" fill="white" aria-hidden="true"><path d="M12.01 1.485c-2.082 0-3.754.02-3.743.047.01.02 1.708 3.001 3.774 6.62l3.76 6.574h3.76c2.081 0 3.753-.02 3.742-.047-.005-.02-1.708-3.001-3.775-6.62l-3.76-6.574zm-4.76 1.73a789.828 789.861 0 0 0-3.63 6.319L0 15.868l1.89 3.298 1.885 3.297 3.62-6.335 3.618-6.33-1.88-3.287C8.1 4.704 7.255 3.22 7.25 3.214zm2.259 12.653-.203.348c-.114.198-.96 1.672-1.88 3.287a423.93 423.948 0 0 1-1.698 2.97c-.01.026 3.24.042 7.222.042h7.244l1.796-3.157c.992-1.734 1.85-3.23 1.906-3.323l.104-.167h-7.249z"/></svg></span>
+          <span class="link-card__label">Drive</span>
+        </a>
+
+        <a class="link-card" href="https://web.whatsapp.com" target="_blank" rel="noopener" data-label="WhatsApp">
+          <span class="link-card__icon" style="background:#25D366"><svg width="22" height="22" viewBox="0 0 24 24" fill="white" aria-hidden="true"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/></svg></span>
+          <span class="link-card__label">WhatsApp</span>
+        </a>
+
+        <a class="link-card" href="https://blacksky.community" target="_blank" rel="noopener" data-label="Blacksky">
+          <span class="link-card__icon" style="background:#3A3F5C"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/><path d="M17 4h.01M20 7h.01"/></svg></span>
+          <span class="link-card__label">Blacksky</span>
+        </a>
+
+        <a class="link-card" href="https://youtube.com" target="_blank" rel="noopener" data-label="YouTube">
+          <span class="link-card__icon" style="background:#FF0000"><svg width="22" height="22" viewBox="0 0 24 24" fill="white" aria-hidden="true"><path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg></span>
+          <span class="link-card__label">YouTube</span>
+        </a>
+
+        <a class="link-card" href="https://claude.ai" target="_blank" rel="noopener" data-label="Claude">
+          <span class="link-card__icon" style="background:#D97757"><svg width="22" height="22" viewBox="0 0 24 24" fill="white" aria-hidden="true"><path d="m4.7144 15.9555 4.7174-2.6471.079-.2307-.079-.1275h-.2307l-.7893-.0486-2.6956-.0729-2.3375-.0971-2.2646-.1214-.5707-.1215-.5343-.7042.0546-.3522.4797-.3218.686.0608 1.5179.1032 2.2767.1578 1.6514.0972 2.4468.255h.3886l.0546-.1579-.1336-.0971-.1032-.0972L6.973 9.8356l-2.55-1.6879-1.3356-.9714-.7225-.4918-.3643-.4614-.1578-1.0078.6557-.7225.8803.0607.2246.0607.8925.686 1.9064 1.4754 2.4893 1.8336.3643.3035.1457-.1032.0182-.0728-.164-.2733-1.3539-2.4467-1.445-2.4893-.6435-1.032-.17-.6194c-.0607-.255-.1032-.4674-.1032-.7285L6.287.1335 6.6997 0l.9957.1336.419.3642.6192 1.4147 1.0018 2.2282 1.5543 3.0296.4553.8985.2429.8318.091.255h.1579v-.1457l.1275-1.706.2368-2.0947.2307-2.6957.0789-.7589.3764-.9107.7468-.4918.5828.2793.4797.686-.0668.4433-.2853 1.8517-.5586 2.9021-.3643 1.9429h.2125l.2429-.2429.9835-1.3053 1.6514-2.0643.7286-.8196.85-.9046.5464-.4311h1.0321l.759 1.1293-.34 1.1657-1.0625 1.3478-.8804 1.1414-1.2628 1.7-.7893 1.36.0729.1093.1882-.0183 2.8535-.607 1.5421-.2794 1.8396-.3157.8318.3886.091.3946-.3278.8075-1.967.4857-2.3072.4614-3.4364.8136-.0425.0304.0486.0607 1.5482.1457.6618.0364h1.621l3.0175.2247.7892.522.4736.6376-.079.4857-1.2142.6193-1.6393-.3886-3.825-.9107-1.3113-.3279h-.1822v.1093l1.0929 1.0686 2.0035 1.8092 2.5075 2.3314.1275.5768-.3218.4554-.34-.0486-2.2039-1.6575-.85-.7468-1.9246-1.621h-.1275v.17l.4432.6496 2.3436 3.5214.1214 1.0807-.17.3521-.6071.2125-.6679-.1214-1.3721-1.9246L14.38 17.959l-1.1414-1.9428-.1397.079-.674 7.2552-.3156.3703-.7286.2793-.6071-.4614-.3218-.7468.3218-1.4753.3886-1.9246.3157-1.53.2853-1.9004.17-.6314-.0121-.0425-.1397.0182-1.4328 1.9672-2.1796 2.9446-1.7243 1.8456-.4128.164-.7164-.3704.0667-.6618.4008-.5889 2.386-3.0357 1.4389-1.882.929-1.0868-.0062-.1579h-.0546l-6.3385 4.1164-1.1293.1457-.4857-.4554.0608-.7467.2307-.2429 1.9064-1.3114Z"/></svg></span>
+          <span class="link-card__label">Claude</span>
+        </a>
+
+        <a class="link-card" href="https://github.com/onebismark" target="_blank" rel="noopener" data-label="GitHub">
+          <span class="link-card__icon" style="background:#24292F"><svg width="22" height="22" viewBox="0 0 24 24" fill="white" aria-hidden="true"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg></span>
+          <span class="link-card__label">GitHub</span>
+        </a>
+
+        <a class="link-card" href="https://vercel.com/dashboard" target="_blank" rel="noopener" data-label="Vercel">
+          <span class="link-card__icon" style="background:#000000"><svg width="22" height="22" viewBox="0 0 24 24" fill="white" aria-hidden="true"><path d="m12 1.608 12 20.784H0Z"/></svg></span>
+          <span class="link-card__label">Vercel</span>
+        </a>
+
+        <a class="link-card" href="https://supabase.com/dashboard/projects" target="_blank" rel="noopener" data-label="Supabase">
+          <span class="link-card__icon" style="background:#3ECF8E"><svg width="22" height="22" viewBox="0 0 24 24" fill="white" aria-hidden="true"><path d="M11.9 1.036c-.015-.986-1.26-1.41-1.874-.637L.764 12.05C-.33 13.427.65 15.455 2.409 15.455h9.579l.113 7.51c.014.985 1.259 1.408 1.873.636l9.262-11.653c1.093-1.375.113-3.403-1.645-3.403h-9.642z"/></svg></span>
+          <span class="link-card__label">Supabase</span>
+        </a>
+
+        <a class="link-card" href="https://dash.cloudflare.com" target="_blank" rel="noopener" data-label="Cloudflare">
+          <span class="link-card__icon" style="background:#F38020"><svg width="22" height="22" viewBox="0 0 24 24" fill="white" aria-hidden="true"><path d="M16.5088 16.8447c.1475-.5068.0908-.9707-.1553-1.3154-.2246-.3164-.6045-.499-1.0615-.5205l-8.6592-.1123a.1559.1559 0 0 1-.1333-.0713c-.0283-.042-.0351-.0986-.021-.1553.0278-.084.1123-.1484.2036-.1562l8.7359-.1123c1.0351-.0489 2.1601-.8868 2.5537-1.9136l.499-1.3013c.0215-.0561.0293-.1128.0147-.168-.5625-2.5463-2.835-4.4453-5.5499-4.4453-2.5039 0-4.6284 1.6177-5.3876 3.8614-.4927-.3658-1.1187-.5625-1.794-.499-1.2026.119-2.1665 1.083-2.2861 2.2856-.0283.31-.0069.6128.0635.894C1.5683 13.171 0 14.7754 0 16.752c0 .1748.0142.3515.0352.5273.0141.083.0844.1475.1689.1475h15.9814c.0909 0 .1758-.0645.2032-.1553l.12-.4268zm2.7568-5.5634c-.0771 0-.1611 0-.2383.0112-.0566 0-.1054.0415-.127.0976l-.3378 1.1744c-.1475.5068-.0918.9707.1543 1.3164.2256.3164.6055.498 1.0625.5195l1.8437.1133c.0557 0 .1055.0263.1329.0703.0283.043.0351.1074.0214.1562-.0283.084-.1132.1485-.204.1553l-1.921.1123c-1.041.0488-2.1582.8867-2.5527 1.914l-.1406.3585c-.0283.0713.0215.1416.0986.1416h6.5977c.0771 0 .1474-.0489.169-.126.1122-.4082.1757-.837.1757-1.2803 0-2.6025-2.125-4.727-4.7344-4.727"/></svg></span>
+          <span class="link-card__label">Cloudflare</span>
+        </a>
+
+        <a class="link-card" href="https://resend.com/emails" target="_blank" rel="noopener" data-label="Resend">
+          <span class="link-card__icon" style="background:#000000"><svg width="22" height="22" viewBox="0 0 24 24" fill="white" aria-hidden="true"><path d="M14.679 0c4.648 0 7.413 2.765 7.413 6.434s-2.765 6.434-7.413 6.434H12.33L24 24h-8.245l-8.88-8.44c-.636-.588-.93-1.273-.93-1.86 0-.831.587-1.565 1.713-1.883l4.574-1.224c1.737-.465 2.936-1.81 2.936-3.572 0-2.153-1.761-3.4-3.939-3.4H0V0z"/></svg></span>
+          <span class="link-card__label">Resend</span>
+        </a>
+
+        <a class="link-card" href="https://lordbismark.me" target="_blank" rel="noopener" data-label="lordbismark.me">
+          <span class="link-card__icon" style="background:#6C63FF"><span class="link-card__mono">LB</span></span>
+          <span class="link-card__label">lordbismark.me</span>
+        </a>
+
+        <a class="link-card" href="https://markmix-digital.vercel.app" target="_blank" rel="noopener" data-label="Markmix Digital">
+          <span class="link-card__icon" style="background:#FF3366"><span class="link-card__mono">MD</span></span>
+          <span class="link-card__label">Markmix Digital</span>
+        </a>
+
+        <a class="link-card" href="https://lordbismark.me/mxdrive" target="_blank" rel="noopener" data-label="MX Drive">
+          <span class="link-card__icon" style="background:#2196F3"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z"/><rect x="10" y="12" width="6" height="5" rx="1"/><path d="M11 12v-1.5a2 2 0 0 1 4 0V12"/></svg></span>
+          <span class="link-card__label">MX Drive</span>
+        </a>
+
+        <a class="link-card" href="https://lordbismark.bio.link" target="_blank" rel="noopener" data-label="My BioLink">
+          <span class="link-card__icon" style="background:#7C4DFF"><svg width="22" height="22" viewBox="0 0 24 24" fill="white" aria-hidden="true"><polygon points="12 2 15.5 9.5 23 10.5 17 16 18.5 23.5 12 20 5.5 23.5 7 16 1 10.5 8.5 9.5 12 2"/></svg></span>
+          <span class="link-card__label">My BioLink</span>
+        </a>
+
+        <a class="link-card link-card--add" id="add-link-btn" href="#">
+          <span class="link-card__icon link-card__icon--ghost">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          </span>
+          <span class="link-card__label">Add link</span>
+        </a>
+
+      </div>
+    </section>
+
+
+    <section class="resources-section workspace" id="workspace" aria-label="Workspace">
+      <div class="resources-header">
+        <h3 class="resources-title">🗂️ Workspace</h3>
+      </div>
+      <div class="ws-tabs" role="tablist" aria-label="Workspace">
+        <button class="engine-opt active" role="tab" data-tab="notes" aria-selected="true">Notebook</button>
+        <button class="engine-opt" role="tab" data-tab="todos" aria-selected="false">To-dos</button>
+        <button class="engine-opt" role="tab" data-tab="markmix" aria-selected="false">Markmix Digital</button>
+        <button class="engine-opt" role="tab" data-tab="status" aria-selected="false">Site status</button>
+        <button class="engine-opt" role="tab" data-tab="tools" aria-selected="false">Tools</button>
+      </div>
+
+      <div class="ws-panel" data-panel="notes" role="tabpanel">
         <div class="nb">
-          <aside class="nb__side">
-            <input class="field" id="note-search" type="search" placeholder="Search notes" aria-label="Search notes" />
-            <div class="nb__filters" role="group" aria-label="Show">
-              <button class="chip is-on" type="button" data-filter="all">All</button>
-              <button class="chip" type="button" data-filter="pinned">Pinned</button>
-              <button class="chip" type="button" data-filter="trash">Trash</button>
+          <div class="nb__side">
+            <div class="nb__top">
+              <input class="modal__input" id="note-search" type="search" placeholder="Search notes" aria-label="Search notes" />
+              <button class="ws-btn ws-btn--accent" id="note-new" type="button" title="New note (N)">+ New</button>
             </div>
-            <div class="nb__tags" id="note-tags"></div>
             <ul class="nb__list" id="note-list" aria-label="Notes"></ul>
-          </aside>
-          <div class="nb__editor" id="note-editor" hidden>
-            <input class="nb__title" id="note-title" placeholder="Title" aria-label="Note title" maxlength="200" />
-            <input class="field field--small" id="note-tags-input" placeholder="Tags, separated by commas" aria-label="Tags" />
-            <div class="nb__bar">
-              <div class="seg" role="group" aria-label="View">
-                <button type="button" class="is-on" id="note-write">Write</button>
-                <button type="button" id="note-preview">Preview</button>
+          </div>
+          <div class="nb__main">
+            <div class="nb__editor" id="note-editor" hidden>
+              <input class="nb__title" id="note-title" placeholder="Title" maxlength="200" aria-label="Note title" />
+              <textarea class="nb__body" id="note-body" placeholder="Write anything…" aria-label="Note text"></textarea>
+              <div class="nb__bar">
+                <span class="nb__meta" id="note-meta"></span>
+                <button class="ws-btn" id="note-pin" type="button">Pin</button>
+                <button class="ws-btn" id="note-download" type="button">Download</button>
+                <button class="ws-btn ws-btn--danger" id="note-delete" type="button">Delete</button>
               </div>
-              <span class="muted small" id="note-meta"></span>
-              <span class="nb__spacer"></span>
-              <button class="btn btn--small btn--ghost" id="note-pin" type="button">Pin</button>
-              <button class="btn btn--small btn--ghost" id="note-copy" type="button">Copy</button>
-              <button class="btn btn--small btn--ghost" id="note-download" type="button">Download</button>
-              <button class="btn btn--small btn--ghost" id="note-trash" type="button">Move to Trash</button>
-              <button class="btn btn--small btn--ghost" id="note-restore" type="button" hidden>Restore</button>
-              <button class="btn btn--small btn--danger" id="note-destroy" type="button" hidden>Delete forever</button>
             </div>
-            <textarea class="nb__body" id="note-body" placeholder="Write anything. Markdown works: # heading, **bold**, `code`, - lists, [links](https://…)" aria-label="Note text"></textarea>
-            <div class="nb__preview md" id="note-view" hidden></div>
-          </div>
-          <div class="nb__empty" id="note-empty">
-            <p>Pick a note on the left or start a new one.</p>
-            <p class="muted small">Notes save as you type and come back on any device you sign in from.</p>
+            <div class="ws-empty" id="note-empty">Pick a note or tap <b>+ New</b>. Notes save as you type and come back on any device.</div>
           </div>
         </div>
-      </section>
+      </div>
 
-      <section class="panel" id="status" aria-labelledby="status-h">
-        <div class="panel__head">
-          <h2 id="status-h">Site status</h2>
-          <div class="panel__tools">
-            <button class="btn btn--small" id="status-refresh" type="button">Check now</button>
-            <button class="btn btn--small btn--ghost" id="status-edit" type="button">Edit list</button>
+      <div class="ws-panel" data-panel="todos" role="tabpanel" hidden>
+        <form class="ws-add" id="todo-form">
+          <input class="modal__input" id="todo-text" placeholder="Add a to-do and press Enter" maxlength="500" aria-label="New to-do" />
+          <button class="ws-btn ws-btn--accent" type="submit">Add</button>
+        </form>
+        <ul class="ws-todos" id="todo-list"></ul>
+        <div class="ws-foot"><span id="todo-count"></span><button class="ws-link" id="todo-clear" type="button">Clear finished</button></div>
+      </div>
+
+      <div class="ws-panel" data-panel="markmix" role="tabpanel" hidden>
+        <div class="resources-grid ws-grid">
+          <div class="resource-category">
+            <div class="category-title">Services</div>
+            <div class="mm-list">
+              <p><b>Websites</b> Business sites, portfolios and landing pages with their own edit dashboard.</p>
+              <p><b>Web apps &amp; tools</b> Booking systems, dashboards and customer portals.</p>
+              <p><b>Branding &amp; design</b> Logos, flyers, business cards and print designs.</p>
+              <p><b>Tech consulting &amp; IT</b> Domains, business email, security check-ups, setup.</p>
+            </div>
+          </div>
+          <div class="resource-category">
+            <div class="category-title">Starting prices</div>
+            <div class="mm-prices">
+              <p><span>Starter site</span><b>from GH₵ 1,200</b></p>
+              <p><span>Business site</span><b>from GH₵ 3,000</b></p>
+              <p><span>Web app</span><b>from GH₵ 8,000</b></p>
+              <p><span>Care plan</span><b>GH₵ 150 / month</b></p>
+              <p><span>App support</span><b>GH₵ 500 / month</b></p>
+            </div>
+          </div>
+          <div class="resource-category">
+            <div class="category-title">Markmix Digital</div>
+            <div class="category-links">
+              <a href="https://markmix-digital.vercel.app" target="_blank" rel="noopener">Website</a>
+              <a href="https://markmix-digital.vercel.app/services" target="_blank" rel="noopener">Services page</a>
+              <a href="https://markmix-digital.vercel.app/pricing" target="_blank" rel="noopener">Pricing page</a>
+              <a href="https://markmix-digital.vercel.app/work" target="_blank" rel="noopener">Our work</a>
+              <a href="https://markmix-digital.vercel.app/contact" target="_blank" rel="noopener">Contact form</a>
+              <a href="https://ctrl.lordbismark.me/md" target="_blank" rel="noopener">Dashboard</a>
+              <a href="https://github.com/Markmix-Digital" target="_blank" rel="noopener">GitHub</a>
+            </div>
+          </div>
+          <div class="resource-category">
+            <div class="category-title">Personal</div>
+            <div class="category-links">
+              <a href="https://lordbismark.me" target="_blank" rel="noopener">lordbismark.me</a>
+              <a href="https://lordbismark.me/cv" target="_blank" rel="noopener">CV</a>
+              <a href="https://lordbismark.me/projects" target="_blank" rel="noopener">Projects</a>
+              <a href="https://ctrl.lordbismark.me" target="_blank" rel="noopener">Site dashboard</a>
+              <a href="https://lordbismark.me/mxdrive" target="_blank" rel="noopener">MX Drive</a>
+              <a href="https://github.com/onebismark/onebismark-mxpass" target="_blank" rel="noopener">MXPass</a>
+              <a href="https://blacksky.community/profile/did:plc:n2romueix7j5qqlc6n4263qv" target="_blank" rel="noopener">Blacksky</a>
+              <a href="https://www.linkedin.com/in/bismark-agyapong" target="_blank" rel="noopener">LinkedIn</a>
+            </div>
           </div>
         </div>
-        <ul class="status" id="status-list"><li class="muted">Checking…</li></ul>
-        <p class="muted small" id="status-when"></p>
-      </section>
+      </div>
 
-      <section class="panel" id="tools" aria-labelledby="tools-h">
-        <div class="panel__head"><h2 id="tools-h">Tools</h2></div>
-        <label class="sr" for="tool-pick">Tool</label>
-        <select class="field" id="tool-pick">
-          <option value="b64e">Base64 encode</option>
-          <option value="b64d">Base64 decode</option>
-          <option value="urle">URL encode</option>
-          <option value="urld">URL decode</option>
-          <option value="json">JSON format</option>
-          <option value="jsonmin">JSON minify</option>
-          <option value="sha256">SHA-256 hash</option>
-          <option value="sha1">SHA-1 hash</option>
-          <option value="jwt">JWT decode (no check)</option>
-          <option value="time">Unix time ↔ date</option>
-          <option value="count">Count words and characters</option>
-          <option value="case">Make a URL slug</option>
-          <option value="uuid">New UUID</option>
-          <option value="pass">Strong password</option>
-        </select>
-        <textarea class="field tool__in" id="tool-in" rows="4" placeholder="Input" aria-label="Tool input" spellcheck="false"></textarea>
-        <div class="tool__opts" id="tool-opts" hidden>
-          <label>Length <input class="field field--num" id="pass-len" type="number" min="8" max="128" value="24" /></label>
-          <label><input type="checkbox" id="pass-sym" checked /> Symbols</label>
-        </div>
-        <div class="tool__ctl">
-          <button class="btn" id="tool-run" type="button">Run</button>
-          <button class="btn btn--ghost" id="tool-copy" type="button">Copy result</button>
-          <span class="muted small">Runs in your browser. Nothing is sent anywhere.</span>
-        </div>
-        <pre class="tool__out" id="tool-out" aria-live="polite"></pre>
-      </section>
+      <div class="ws-panel" data-panel="status" role="tabpanel" hidden>
+        <ul class="ws-status" id="status-list"><li class="ws-empty">Checking…</li></ul>
+        <div class="ws-foot"><span id="status-when"></span><button class="ws-link" id="status-refresh" type="button">Check now</button></div>
+      </div>
 
-      <section class="panel" id="github" aria-labelledby="gh-h">
-        <div class="panel__head">
-          <h2 id="gh-h">GitHub</h2>
-          <a class="btn btn--small btn--ghost" href="https://github.com/onebismark?tab=repositories" target="_blank" rel="noopener">All repos</a>
+      <div class="ws-panel" data-panel="tools" role="tabpanel" hidden>
+        <div class="ws-add">
+          <select class="modal__input" id="tool-pick" aria-label="Tool">
+            <option value="b64e">Base64 encode</option>
+            <option value="b64d">Base64 decode</option>
+            <option value="urle">URL encode</option>
+            <option value="urld">URL decode</option>
+            <option value="json">JSON format</option>
+            <option value="sha256">SHA-256 hash</option>
+            <option value="jwt">JWT decode</option>
+            <option value="time">Unix time ↔ date</option>
+            <option value="uuid">New UUID</option>
+            <option value="pass">Strong password</option>
+          </select>
+          <button class="ws-btn ws-btn--accent" id="tool-run" type="button">Run</button>
         </div>
-        <ul class="repos" id="repo-list"><li class="muted">Loading public repos…</li></ul>
-        <p class="muted small">Public repos of onebismark, most recently pushed first. Private repos don't show here.</p>
-      </section>
+        <textarea class="modal__input ws-tool-in" id="tool-in" rows="3" placeholder="Input" aria-label="Tool input" spellcheck="false"></textarea>
+        <pre class="ws-tool-out" id="tool-out" aria-live="polite"></pre>
+        <div class="ws-foot"><span>Runs on your device. Nothing is sent anywhere.</span><button class="ws-link" id="tool-copy" type="button">Copy result</button></div>
+      </div>
+    </section>
+    <section class="resources-section">
+      <div class="resources-header">
+        <h3 class="resources-title">⚡ Dev & Tech Resources</h3>
+      </div>
+      <div class="resources-grid">
 
-      <section class="panel panel--wide" id="resources" aria-labelledby="res-h">
-        <div class="panel__head"><h2 id="res-h">Resources</h2></div>
-        <div class="res">
-          <div><h3 class="sub">Cybersecurity</h3><ul class="plain-links">
-            <li><a href="https://tryhackme.com/" target="_blank" rel="noopener">TryHackMe</a></li>
-            <li><a href="https://portswigger.net/web-security" target="_blank" rel="noopener">PortSwigger Web Security Academy</a></li>
-            <li><a href="https://owasp.org/www-project-top-ten/" target="_blank" rel="noopener">OWASP Top 10</a></li>
-            <li><a href="https://gchq.github.io/CyberChef/" target="_blank" rel="noopener">CyberChef</a></li>
-            <li><a href="https://www.hackthebox.com/" target="_blank" rel="noopener">Hack The Box</a></li>
-            <li><a href="https://overthewire.org/wargames/" target="_blank" rel="noopener">OverTheWire</a></li>
-            <li><a href="https://securityheaders.com/" target="_blank" rel="noopener">Security Headers</a></li>
-            <li><a href="https://www.ssllabs.com/ssltest/" target="_blank" rel="noopener">SSL Labs test</a></li>
-          </ul></div>
-          <div><h3 class="sub">Web development</h3><ul class="plain-links">
-            <li><a href="https://developer.mozilla.org/" target="_blank" rel="noopener">MDN Web Docs</a></li>
-            <li><a href="https://docs.astro.build/" target="_blank" rel="noopener">Astro docs</a></li>
-            <li><a href="https://supabase.com/docs" target="_blank" rel="noopener">Supabase docs</a></li>
-            <li><a href="https://vercel.com/docs" target="_blank" rel="noopener">Vercel docs</a></li>
-            <li><a href="https://caniuse.com/" target="_blank" rel="noopener">Can I use</a></li>
-            <li><a href="https://web.dev/" target="_blank" rel="noopener">web.dev</a></li>
-            <li><a href="https://regex101.com/" target="_blank" rel="noopener">regex101</a></li>
-          </ul></div>
-          <div><h3 class="sub">Linux</h3><ul class="plain-links">
-            <li><a href="https://wiki.archlinux.org/" target="_blank" rel="noopener">Arch Wiki</a></li>
-            <li><a href="https://forum.endeavouros.com/" target="_blank" rel="noopener">EndeavourOS forum</a></li>
-            <li><a href="https://discovery.endeavouros.com/" target="_blank" rel="noopener">EndeavourOS Discovery</a></li>
-            <li><a href="https://aur.archlinux.org/" target="_blank" rel="noopener">AUR</a></li>
-            <li><a href="https://linuxjourney.com/" target="_blank" rel="noopener">Linux Journey</a></li>
-            <li><a href="https://explainshell.com/" target="_blank" rel="noopener">explainshell</a></li>
-          </ul></div>
-          <div><h3 class="sub">Reading</h3><ul class="plain-links">
-            <li><a href="https://news.ycombinator.com/" target="_blank" rel="noopener">Hacker News</a></li>
-            <li><a href="https://github.com/trending" target="_blank" rel="noopener">GitHub trending</a></li>
-            <li><a href="https://dev.to/" target="_blank" rel="noopener">DEV Community</a></li>
-            <li><a href="https://www.freecodecamp.org/learn" target="_blank" rel="noopener">freeCodeCamp</a></li>
-            <li><a href="https://krebsonsecurity.com/" target="_blank" rel="noopener">Krebs on Security</a></li>
-            <li><a href="https://www.bleepingcomputer.com/" target="_blank" rel="noopener">BleepingComputer</a></li>
-          </ul></div>
+        <div class="resource-category">
+          <div class="category-title">🌐 Web Development</div>
+          <div class="category-links">
+            <a href="https://developer.mozilla.org" target="_blank" rel="noopener">MDN Web Docs</a>
+            <a href="https://docs.astro.build" target="_blank" rel="noopener">Astro Docs</a>
+            <a href="https://supabase.com/docs" target="_blank" rel="noopener">Supabase Docs</a>
+            <a href="https://vercel.com/docs" target="_blank" rel="noopener">Vercel Docs</a>
+            <a href="https://caniuse.com" target="_blank" rel="noopener">Can I Use</a>
+            <a href="https://pagespeed.web.dev" target="_blank" rel="noopener">PageSpeed Insights</a>
+          </div>
         </div>
-      </section>
+
+        <div class="resource-category">
+          <div class="category-title">🛡️ Cybersecurity</div>
+          <div class="category-links">
+            <a href="https://tryhackme.com" target="_blank" rel="noopener">TryHackMe</a>
+            <a href="https://portswigger.net/web-security" target="_blank" rel="noopener">PortSwigger Academy</a>
+            <a href="https://owasp.org/www-project-top-ten/" target="_blank" rel="noopener">OWASP Top 10</a>
+            <a href="https://gchq.github.io/CyberChef/" target="_blank" rel="noopener">CyberChef</a>
+            <a href="https://securityheaders.com" target="_blank" rel="noopener">Security Headers</a>
+            <a href="https://www.ssllabs.com/ssltest/" target="_blank" rel="noopener">SSL Labs Test</a>
+          </div>
+        </div>
+
+        <div class="resource-category">
+          <div class="category-title">🐧 Linux · EndeavourOS</div>
+          <div class="category-links">
+            <a href="https://wiki.archlinux.org" target="_blank" rel="noopener">Arch Wiki</a>
+            <a href="https://discovery.endeavouros.com" target="_blank" rel="noopener">EndeavourOS Discovery</a>
+            <a href="https://forum.endeavouros.com" target="_blank" rel="noopener">EndeavourOS Forum</a>
+            <a href="https://aur.archlinux.org" target="_blank" rel="noopener">AUR</a>
+            <a href="https://explainshell.com" target="_blank" rel="noopener">explainshell</a>
+            <a href="https://linuxjourney.com" target="_blank" rel="noopener">Linux Journey</a>
+          </div>
+        </div>
+
+        <div class="resource-category">
+          <div class="category-title">🚀 Build &amp; Ship</div>
+          <div class="category-links">
+            <a href="https://dashboard.render.com" target="_blank" rel="noopener">Render</a>
+            <a href="https://app.netlify.com" target="_blank" rel="noopener">Netlify</a>
+            <a href="https://one.dash.cloudflare.com" target="_blank" rel="noopener">Cloudflare Zero Trust</a>
+            <a href="https://education.github.com/pack" target="_blank" rel="noopener">GitHub Student Pack</a>
+            <a href="https://regex101.com" target="_blank" rel="noopener">Regex101</a>
+            <a href="https://github.com/trending" target="_blank" rel="noopener">GitHub Trending</a>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <footer class="statusbar" aria-label="Status bar">
+      <div class="statusbar__item" id="weather-display">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/></svg>
+        <span id="weather-text">—</span>
+      </div>
+      <div class="statusbar__sep" aria-hidden="true"></div>
+      <div class="statusbar__item" id="quote-display">
+        <span id="quote-text">Loading…</span>
+      </div>
+      <div class="statusbar__sep" aria-hidden="true"></div>
+      <div class="statusbar__item" id="copyright-display">
+        <span>©<span id="copyright-year"></span> Markmix Digital.</span>
+      </div>
+    </footer>
+
+  </div>
+
+  <!-- Help Modal -->
+  <div class="modal-backdrop" id="help-modal" aria-hidden="true">
+    <div class="modal modal--help">
+      <h2 class="modal__title">⌨️ Keyboard Shortcuts</h2>
+      <div class="shortcuts-list">
+        <div class="shortcut-item"><kbd>/</kbd><span>Focus search bar</span></div>
+        <div class="shortcut-item"><kbd>?</kbd><span>Show this help menu</span></div>
+        <div class="shortcut-item"><kbd>Esc</kbd><span>Close modals / menus</span></div>
+        <div class="shortcut-item"><kbd>Double Click</kbd><span>Scroll to top</span></div>
+        <div class="shortcut-item"><kbd>Alt + K</kbd><span>Focus search (alternative)</span></div>
+        <div class="shortcut-item"><kbd>Alt + Shift + F</kbd><span>Focus mode (hide extra UI)</span></div>
+        <div class="shortcut-item"><kbd>Alt + Shift + Enter</kbd><span>Full screen mode</span></div>
+        <div class="shortcut-item"><kbd>Ctrl + Enter</kbd><span>Search in a new tab</span></div>
+        <div class="shortcut-item"><kbd>N</kbd><span>New note</span></div>
+        <div class="shortcut-item"><kbd>!gh !aw !aur !yt !w</kbd><span>GitHub, Arch Wiki, AUR, YouTube, Wikipedia</span></div>
+        <div class="shortcut-item"><kbd>!mdn !npm !so !cve</kbd><span>MDN, npm, Stack Overflow, CVE</span></div>
+      </div>
+      <div class="modal__actions">
+        <button class="modal__btn modal__btn--save" id="help-close">Got it</button>
+      </div>
     </div>
-  </main>
+  </div>
 
-  <footer class="foot">
-    <span>Private homepage of Bismark Agyapong. Not listed on search engines.</span>
-    <span id="foot-who"></span>
-  </footer>
-
-  <!-- Dialogs -->
-  <dialog class="dlg" id="dlg-confirm" aria-labelledby="confirm-h">
-    <form method="dialog">
-      <h2 id="confirm-h">Are you sure?</h2>
-      <p id="confirm-text"></p>
-      <div class="dlg__actions">
-        <button class="btn btn--ghost" value="no" type="submit" autofocus>Cancel</button>
-        <button class="btn btn--danger" value="yes" type="submit" id="confirm-yes">Yes</button>
+  <div class="modal-backdrop" id="modal-backdrop" aria-hidden="true">
+    <div class="modal">
+      <h2 class="modal__title" id="link-modal-title">Add Quick Link</h2>
+      <div class="modal__field">
+        <label class="modal__label" for="modal-name">Label</label>
+        <input type="text" id="modal-name" class="modal__input" placeholder="e.g. Figma" />
       </div>
-    </form>
-  </dialog>
-
-  <dialog class="dlg" id="dlg-link" aria-labelledby="link-h">
-    <form method="dialog" id="link-form">
-      <h2 id="link-h">Add link</h2>
-      <label class="lbl">Name <input class="field" id="link-title" required maxlength="80" /></label>
-      <label class="lbl">Address <input class="field" id="link-url" required inputmode="url" placeholder="https://" /></label>
-      <label class="lbl">Group <input class="field" id="link-group" list="group-list" maxlength="40" placeholder="Daily" /></label>
-      <datalist id="group-list"></datalist>
-      <p class="err" id="link-err" hidden></p>
-      <div class="dlg__actions">
-        <button class="btn" value="save" type="submit">Save</button>
-        <button class="btn btn--ghost" value="cancel" type="submit" formnovalidate>Cancel</button>
-        <button class="btn btn--danger btn--left" id="link-delete" value="delete" type="submit" formnovalidate hidden>Delete</button>
+      <div class="modal__field">
+        <label class="modal__label" for="modal-url">URL</label>
+        <input type="url" id="modal-url" class="modal__input" placeholder="https://…" />
       </div>
-    </form>
-  </dialog>
-
-  <dialog class="dlg" id="dlg-sites" aria-labelledby="sites-h">
-    <form method="dialog">
-      <h2 id="sites-h">Sites to check</h2>
-      <p class="muted small">One per line: name, then a comma, then the https:// address.</p>
-      <textarea class="field" id="sites-text" rows="8" spellcheck="false"></textarea>
-      <div class="dlg__actions">
-        <button class="btn" value="save" type="submit">Save</button>
-        <button class="btn btn--ghost" value="cancel" type="submit">Cancel</button>
-        <button class="btn btn--ghost btn--left" value="reset" type="submit">Use defaults</button>
+      <div class="modal__field">
+        <label class="modal__label" for="modal-color">Icon color</label>
+        <input type="color" id="modal-color" class="modal__color" value="#6C63FF" />
       </div>
-    </form>
-  </dialog>
-
-  <dialog class="dlg" id="dlg-place" aria-labelledby="place-h">
-    <form method="dialog" id="place-form">
-      <h2 id="place-h">Weather place</h2>
-      <label class="lbl">Town or city <input class="field" id="place-q" placeholder="Kumasi" /></label>
-      <ul class="place-results" id="place-results"></ul>
-      <div class="dlg__actions">
-        <button class="btn" value="find" type="submit">Find</button>
-        <button class="btn btn--ghost" value="cancel" type="submit" formnovalidate>Close</button>
+      <div class="modal__actions">
+        <button class="modal__btn modal__btn--cancel" id="modal-cancel">Cancel</button>
+        <button class="modal__btn modal__btn--save" id="modal-save">Add Link</button>
       </div>
-    </form>
-  </dialog>
+    </div>
+  </div>
 
-  <dialog class="dlg" id="dlg-keys" aria-labelledby="keys-h">
-    <form method="dialog">
-      <h2 id="keys-h">Keyboard shortcuts</h2>
-      <dl class="keys">
-        <dt><kbd>/</kbd></dt><dd>Search</dd>
-        <dt><kbd>Ctrl</kbd>+<kbd>Enter</kbd></dt><dd>Search in a new tab</dd>
-        <dt><kbd>↑</kbd> <kbd>↓</kbd></dt><dd>Move through suggestions</dd>
-        <dt><kbd>Alt</kbd>+<kbd>E</kbd></dt><dd>Next search engine</dd>
-        <dt><kbd>N</kbd></dt><dd>New note</dd>
-        <dt><kbd>T</kbd></dt><dd>Add a to-do</dd>
-        <dt><kbd>Alt</kbd>+<kbd>T</kbd></dt><dd>Light or dark</dd>
-        <dt><kbd>?</kbd></dt><dd>This list</dd>
-        <dt><kbd>Esc</kbd></dt><dd>Close menus and dialogs</dd>
-      </dl>
-      <h3 class="sub">Search shortcuts</h3>
-      <dl class="keys" id="bang-list"></dl>
-      <div class="dlg__actions"><button class="btn" value="ok" type="submit">Close</button></div>
-    </form>
-  </dialog>
+  <div class="modal-backdrop" id="confirm-modal" aria-hidden="true">
+    <div class="modal" role="alertdialog" aria-labelledby="confirm-title" aria-describedby="confirm-text">
+      <h2 class="modal__title" id="confirm-title">Are you sure?</h2>
+      <p class="confirm-text" id="confirm-text"></p>
+      <div class="modal__actions">
+        <button class="modal__btn modal__btn--cancel" id="confirm-no">Cancel</button>
+        <button class="modal__btn modal__btn--danger" id="confirm-yes">Yes</button>
+      </div>
+    </div>
+  </div>
 
-  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+  <div class="ws-toast" id="toast" role="status" aria-live="polite" hidden></div>
 
-  <script type="module" src="app.js"></script>
+  <script src="data.js"></script>
+  <script src="script.js"></script>
+  <script src="workspace.js"></script>
 </body>
 </html>
