@@ -250,7 +250,10 @@
     if (!ok) return;
     sendAll();
     if (HP.pending) await Promise.race([HP.flush(), new Promise((r) => setTimeout(r, 4000))]);
-    try { await fetch('/api/logout', { method: 'POST', credentials: 'same-origin', headers: { 'content-type': 'application/json' }, body: '{}' }); } catch {}
+    // The sign-in cookie can only be removed by the server, so log out must reach it.
+    let out = false;
+    try { out = (await fetch('/api/logout', { method: 'POST', credentials: 'same-origin', headers: { 'content-type': 'application/json' }, body: '{}' })).ok; } catch {}
+    if (!out) { HP.toast('Could not log out. Check your internet and try again.'); return; }
     HP.clearCache();
     // Remove this device's offline copy of the page too.
     try {
