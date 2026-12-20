@@ -75,7 +75,7 @@
     personal: [
       ['lordbismark.me', 'https://lordbismark.me'], ['CV', 'https://lordbismark.me/cv'], ['Projects', 'https://lordbismark.me/projects'],
       ['Site dashboard', 'https://ctrl.lordbismark.me'], ['MX Drive', 'https://lordbismark.me/mxdrive'],
-      ['MXPass', 'https://github.com/onebismark/onebismark-mxpass'],
+      ['MXPass', 'https://github.com/onebismark/mxpass'],
       ['Blacksky', 'https://blacksky.community/profile/did:plc:n2romueix7j5qqlc6n4263qv'], ['LinkedIn', 'https://www.linkedin.com/in/bismark-agyapong'],
     ].map(([name, url]) => ({ name, url })),
   };
