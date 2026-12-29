@@ -7,9 +7,13 @@ My private developer homepage ("My Workspace"): clock, search with a chosen engi
 - **Not on search engines.** `noindex` in the pages, an `X-Robots-Tag` header on every response, and `robots.txt` disallows everything.
 - **Saved in Supabase.** Notes, to-dos, your own quick links, most visited and the chosen engine live in the lordbismark.me Supabase project (`hp_*` tables, Row Level Security on, no public access). Changes are kept in the browser first, so nothing is lost offline.
 
+- **Edit mode.** Tap ✏️ (top right) to change quick links, the greeting name, resources, the Markmix Digital tab, personal links, the sites to check, footer sayings and text, and the lock screen (a picture or letters, a title and a line under it). Everything saves to Supabase.
+- **Site status** checks your sites from the server (`/api/status`), using the list you set in edit mode.
+- **Installs as an app** (PWA) with the Markmix mx icon in the workspace colours, and shows a loading bar while it works.
+
 No build step: plain HTML, CSS and JavaScript, plus small serverless routes in `api/`.
 
-## Setup
+## Setup (already done for home.lordbismark.me)
 
 ### 1. Vercel environment variables (Production)
 
@@ -19,7 +23,7 @@ No build step: plain HTML, CSS and JavaScript, plus small serverless routes in `
 | `SUPABASE_URL` | `https://tyrjgxatksbqjpsrldom.supabase.co` | No |
 | `SUPABASE_SERVICE_ROLE_KEY` | Same secret key as lordbismark.me | Yes, mark it Sensitive |
 
-Then Settings → Domains: add `home.lordbismark.me` and remove `999.msbundle.store`.
+Then Settings → Domains: add `home.lordbismark.me`. (It used to live at 999.msbundle.store; that address was removed and doesn't forward here.)
 
 ### 2. Cloudflare DNS
 
